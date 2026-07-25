@@ -64,10 +64,17 @@ create table if not exists site_settings (
   instant_sent   int not null default 0,
   instant_cap    int not null default 25,
   revealed       boolean not null default false,
+  -- Ordered list of submission ids for the Top Six section. An array rather than
+  -- a rank column on submissions, because the order is the whole point and
+  -- reordering an array is one write instead of six.
+  top_six        text[] not null default '{}',
   updated_at     timestamptz default now()
 );
 
 insert into site_settings (id) values (1) on conflict (id) do nothing;
+
+-- Safe to run against a database created before the Top Six existed.
+alter table site_settings add column if not exists top_six text[] not null default '{}';
 
 -- Seed the editable copy, but only into a row that is still blank, so re-running
 -- this file can never overwrite something Ashley has since edited.

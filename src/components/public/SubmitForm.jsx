@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import DoodleField from '@/components/shared/DoodleField';
+import RansomText from '@/components/shared/RansomText';
 import RockHorns from '@/components/shared/RockHorns';
 import SectionTitle from '@/components/shared/SectionTitle';
 import StarCluster from '@/components/shared/StarCluster';
@@ -263,16 +264,17 @@ export default function SubmitForm({ demo = false }) {
         {settled ? (
           <TornScrap seed="form-success" tone="red" className="crumple px-6 py-10 md:px-10">
             <div className="mb-4 flex items-center gap-3">
-              <RockHorns size={32} color="var(--punk-paper)" />
+              <RockHorns size={44} color="var(--punk-paper)" />
               <StarCluster seed="success" scale={0.7} color="var(--punk-paper)" />
             </div>
-            <p
-              className="t-brush m-0"
-              style={{ fontSize: 'clamp(1.8rem, 6vw, 3rem)', lineHeight: 1.08 }}
-            >
-              {state === 'held'
-                ? 'Got it. Ashley is taking a look.'
-                : "It's on the wall. Thank you."}
+            <p className="m-0" style={{ fontSize: 'clamp(1.35rem, 4.2vw, 2.2rem)' }}>
+              <RansomText
+                text={
+                  state === 'held'
+                    ? 'Got it. Ashley is taking a look.'
+                    : "It's on the wall. Thank you."
+                }
+              />
             </p>
             <p className="mt-5 mb-0" style={{ fontSize: '1.0625rem' }}>
               If you know someone else who has a story about him, send them here.

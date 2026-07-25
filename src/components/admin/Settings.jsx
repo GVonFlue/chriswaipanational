@@ -23,7 +23,88 @@ function toLocalInput(iso) {
   )}:${pad(d.getMinutes())}`;
 }
 
-export default function Settings({ settings, onSave, onExport, busy, moderationOn }) {
+/**
+ * Reordering the Top Six. Rank is the entire joke of a top friends list, so it
+ * has to be changeable without unpicking and repicking everyone.
+ */
+function TopSixOrder({ ids, rows, onSave, busy }) {
+  const byId = new Map((rows || []).map((r) => [r.id, r]));
+  const picked = ids.map((id) => byId.get(id) || { id, name: '(not published)' });
+
+  const move = (i, delta) => {
+    const next = ids.slice();
+    const j = i + delta;
+    if (j < 0 || j >= next.length) return;
+    [next[i], next[j]] = [next[j], next[i]];
+    onSave({ top_six: next });
+  };
+
+  return (
+    <section className="admin-card">
+      <TapeLabel className="mb-5">The Top Six</TapeLabel>
+
+      {!ids.length ? (
+        <p className="m-0">
+          Nobody picked yet. Open <strong>The Wall</strong> and use{' '}
+          <strong>Add to Top Six</strong> on up to six stories. The section stays
+          hidden on the public page until at least one is chosen.
+        </p>
+      ) : (
+        <>
+          <ol className="m-0 mb-4" style={{ paddingLeft: '1.2rem' }}>
+            {picked.map((r, i) => (
+              <li key={r.id} className="mb-2">
+                <span className="flex flex-wrap items-center gap-3">
+                  <strong>{r.name}</strong>
+                  <button
+                    type="button"
+                    className="btn btn--paper"
+                    disabled={busy || i === 0}
+                    onClick={() => move(i, -1)}
+                    aria-label={`Move ${r.name} up`}
+                  >
+                    Up
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--paper"
+                    disabled={busy || i === ids.length - 1}
+                    onClick={() => move(i, 1)}
+                    aria-label={`Move ${r.name} down`}
+                  >
+                    Down
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--paper"
+                    disabled={busy}
+                    onClick={() => onSave({ top_six: ids.filter((x) => x !== r.id) })}
+                    aria-label={`Remove ${r.name} from the Top Six`}
+                  >
+                    Remove
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="m-0" style={{ fontSize: '0.95rem' }}>
+            {ids.length} of 6 picked. Number one shows first.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function Settings({
+  settings,
+  onSave,
+  onExport,
+  busy,
+  moderationOn,
+  topSix = [],
+  allRows = [],
+}) {
   const [form, setForm] = useState({
     hero_headline: settings?.hero_headline || '',
     hero_subline: settings?.hero_subline || '',
@@ -94,6 +175,8 @@ export default function Settings({ settings, onSave, onExport, busy, moderationO
           <textarea id="s-about" className="field" rows={7} value={form.about_body} onChange={set('about_body')} />
         </div>
       </section>
+
+      <TopSixOrder ids={topSix} rows={allRows} onSave={onSave} busy={busy} />
 
       <section className="admin-card">
         <TapeLabel className="mb-5">The date</TapeLabel>

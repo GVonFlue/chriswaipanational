@@ -9,6 +9,7 @@ import SubmitForm from '@/components/public/SubmitForm';
 import TheBSides from '@/components/public/TheBSides';
 import TheTapes from '@/components/public/TheTapes';
 import TheWall from '@/components/public/TheWall';
+import TopSix from '@/components/public/TopSix';
 import { copy, site } from '@/config/site.config';
 import { loadPublished, loadSettings } from '@/lib/supabase';
 
@@ -68,6 +69,8 @@ export default async function Page() {
         <Countdown targetIso={settings?.birthday_at || site.birthdayAt} />
 
         <About body={settings?.about_body || copy.aboutBody} />
+
+        <TopSix items={tributes} ids={settings?.top_six || []} />
 
         <TheWall items={tributes} />
 

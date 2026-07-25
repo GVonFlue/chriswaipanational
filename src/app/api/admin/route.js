@@ -248,6 +248,7 @@ async function handle(request, bodyAction, body) {
         'instant_cap',
         'instant_sent',
         'revealed',
+        'top_six',
       ];
       const patch = { updated_at: new Date().toISOString() };
       for (const k of allowed) {

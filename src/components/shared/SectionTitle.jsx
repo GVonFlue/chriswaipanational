@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import RansomText from './RansomText';
 import { seedToInt } from './TornScrap';
 
 /**
@@ -90,7 +91,7 @@ export default function SectionTitle({
   tone = 'ink',
   className = '',
   strokeColor,
-  size = 'clamp(2.4rem, 8vw, 5rem)',
+  size = 'clamp(1.9rem, 6vw, 3.6rem)',
 }) {
   const [ref, armed, inView] = useWriteOn();
   const d = STROKES[seedToInt(String(children)) % STROKES.length];
@@ -108,15 +109,10 @@ export default function SectionTitle({
         .join(' ')}
     >
       {eyebrow ? <div className="mb-3">{eyebrow}</div> : null}
-      <Tag
-        id={id}
-        className="t-brush m-0"
-        style={{
-          fontSize: size,
-          color: tone === 'paper' ? 'var(--punk-paper)' : 'var(--punk-ink)',
-        }}
-      >
-        <span className="section-title__text">{children}</span>
+      <Tag id={id} className="m-0" style={{ fontSize: size }}>
+        <span className="section-title__text">
+          <RansomText text={String(children)} />
+        </span>
       </Tag>
       <svg
         aria-hidden="true"

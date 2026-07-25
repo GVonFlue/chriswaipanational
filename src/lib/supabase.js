@@ -139,7 +139,6 @@ export async function loadPublished() {
         id: r.id,
         type: 'photo',
         name: r.name,
-        caption: r.message ? r.message.slice(0, 90) : '',
         created_at: r.created_at,
         url,
         placeholder: !url,
@@ -152,7 +151,6 @@ export async function loadPublished() {
       id: `v-${r.id}`,
       type: 'video_link',
       name: r.name,
-      caption: r.message ? r.message.slice(0, 90) : '',
       created_at: r.created_at,
       video_url: r.video_url,
     });

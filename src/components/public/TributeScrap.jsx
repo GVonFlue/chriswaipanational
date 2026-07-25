@@ -33,7 +33,7 @@ export default function TributeScrap({
         {item.pinned ? (
           <span className="flex items-center gap-2">
             <RockHorns
-              size={26}
+              size={32}
               color={onRed ? 'var(--punk-paper)' : 'var(--punk-red)'}
               title="Pinned"
             />

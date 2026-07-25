@@ -129,6 +129,55 @@ svg {
 }
 
 /* ==========================================================================
+   RANSOM NOTE LETTERING
+   Every character in its own block, knocked out white on red or red on white,
+   rotated and nudged off the baseline. Words stay whole: a phrase breaks between
+   words, never inside one, which is what holds the stacked-block layout together
+   at narrow widths.
+   ========================================================================== */
+
+.ransom {
+  display: block;
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+
+.ransom-word {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.34em;
+}
+
+.ransom-ch {
+  display: inline-block;
+  background: var(--punk-red);
+  color: var(--punk-paper);
+  padding: 0.04em 0.085em 0.02em;
+  margin-right: 0.028em;
+  transform: rotate(var(--r, 0deg)) translateY(var(--y, 0));
+}
+
+.ransom-ch.is-invert {
+  background: var(--punk-paper);
+  color: var(--punk-red);
+}
+
+/* On black sections the knocked-out blocks flip so the light blocks read as
+   paper scraps on the dark rather than disappearing into it. */
+.on-black .ransom-ch {
+  background: var(--punk-red);
+  color: var(--punk-paper);
+}
+
+.on-black .ransom-ch.is-invert {
+  background: var(--punk-paper);
+  color: var(--punk-black);
+}
+
+/* ==========================================================================
    THE DOODLE FIELD
    Tiling grey line art authored at public/brand/doodle-tile.svg. It sits behind
    everything and drifts diagonally forever, one tile per --doodle-loop, which
@@ -489,12 +538,14 @@ svg {
   }
 }
 
+/* Sized to the artwork's own proportions rather than forced into a square, which
+   is why this is not 30 by 30. */
 .cursor-horns {
   position: fixed;
   top: 0;
   left: 0;
-  width: 30px;
-  height: 30px;
+  width: 19px;
+  height: 34px;
   z-index: 90;
   pointer-events: none;
   will-change: transform;

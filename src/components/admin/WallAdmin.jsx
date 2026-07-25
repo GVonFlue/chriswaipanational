@@ -22,7 +22,9 @@ function fmt(iso) {
   });
 }
 
-function Row({ row, onAction, busyId, bin }) {
+function Row({ row, onAction, busyId, bin, topSix = [] }) {
+  const inTop = topSix.includes(row.id);
+  const topFull = topSix.length >= 6 && !inTop;
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(row.message || '');
   const [confirm, setConfirm] = useState('');
@@ -100,6 +102,15 @@ function Row({ row, onAction, busyId, bin }) {
               onClick={() => onAction('pin', { id: row.id, pinned: !row.pinned })}
             >
               {row.pinned ? 'Unpin' : 'Pin'}
+            </button>
+            <button
+              type="button"
+              className="btn btn--paper"
+              disabled={busy || topFull}
+              title={topFull ? 'The Top Six is full. Remove someone first.' : undefined}
+              onClick={() => onAction('topsix', { id: row.id, add: !inTop })}
+            >
+              {inTop ? 'Remove from Top Six' : 'Add to Top Six'}
             </button>
           </>
         )}
@@ -201,7 +212,7 @@ function Row({ row, onAction, busyId, bin }) {
   );
 }
 
-export default function WallAdmin({ rows, onAction, busyId, bin = false }) {
+export default function WallAdmin({ rows, onAction, busyId, bin = false, topSix = [] }) {
   if (!rows.length) {
     return (
       <p style={{ fontSize: '1.125rem' }}>
@@ -215,7 +226,14 @@ export default function WallAdmin({ rows, onAction, busyId, bin = false }) {
   return (
     <ul className="m-0 p-0">
       {rows.map((row) => (
-        <Row key={row.id} row={row} onAction={onAction} busyId={busyId} bin={bin} />
+        <Row
+          key={row.id}
+          row={row}
+          onAction={onAction}
+          busyId={busyId}
+          bin={bin}
+          topSix={topSix}
+        />
       ))}
     </ul>
   );

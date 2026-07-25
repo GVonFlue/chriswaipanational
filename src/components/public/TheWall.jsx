@@ -24,6 +24,15 @@ export function setThemeFilter(theme) {
   for (const fn of listeners) fn(activeTheme);
 }
 
+/* The Top Six sits above the wall and needs to open the reader on a specific
+   tribute. Same problem as the theme filter, same answer: a tiny store rather
+   than wrapping half the page in a provider. */
+const openListeners = new Set();
+
+export function openTribute(id) {
+  for (const fn of openListeners) fn(id);
+}
+
 export function useThemeFilter() {
   const [theme, setTheme] = useState(activeTheme);
   useEffect(() => {
@@ -142,6 +151,23 @@ export default function TheWall({ items = [] }) {
     setShown(limits.wallPageSize);
     setReading(null);
   }, [theme]);
+
+  // Opening a specific tribute from the Top Six. Clearing the theme filter first
+  // matters: if the wall is narrowed to "mentorship" and the requested story is
+  // not in it, the reader would open on the wrong person.
+  useEffect(() => {
+    const fn = (id) => {
+      if (activeTheme) setThemeFilter(activeTheme);
+      const all = items
+        .filter((i) => (i.message || '').trim().length > 0)
+        .slice()
+        .sort(sortForWall);
+      const idx = all.findIndex((i) => i.id === id);
+      if (idx >= 0) setReading(idx);
+    };
+    openListeners.add(fn);
+    return () => openListeners.delete(fn);
+  }, [items]);
 
   // The reader walks the whole filtered set, not just what is currently loaded,
   // so pressing Next past the twelfth story keeps going instead of stopping at

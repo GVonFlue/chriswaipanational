@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import DoodleField from '@/components/shared/DoodleField';
+import RansomText from '@/components/shared/RansomText';
 import RockHorns from '@/components/shared/RockHorns';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
@@ -55,7 +56,7 @@ function Print({ item, onOpen }) {
           // No file behind this one. It renders as a branded card rather than a
           // broken image, and says so.
           <span className="flex w-full flex-col items-center justify-center gap-3 px-3 py-14 text-center">
-            <RockHorns size={34} color="var(--punk-red)" />
+            <RockHorns size={46} color="var(--punk-red)" />
             <span
               className="t-heavy-flat"
               style={{
@@ -73,23 +74,15 @@ function Print({ item, onOpen }) {
           <img
             className="print__img"
             src={item.url}
-            alt={item.caption || `Photo from ${item.name}`}
+            alt={`Photo from ${item.name}`}
             loading="lazy"
           />
         )}
       </span>
 
-      {item.caption ? (
-        <span
-          className="mt-3 block px-1"
-          style={{ fontSize: '0.95rem', lineHeight: 1.35, color: 'var(--punk-ink)' }}
-        >
-          {item.caption}
-        </span>
-      ) : null}
-
-      {/* Signed by whoever sent it, in brush type, the way you would write on
-          the white strip under a print. */}
+      {/* Nothing under a print but the signature. The words belong on the
+          person's scrap over on the wall, not repeated here as a truncated
+          fragment ending mid-sentence. */}
       <span className="print__sig">{item.name}</span>
     </button>
   );
@@ -133,14 +126,6 @@ function VideoCard({ item }) {
           <TapeLabel size="sm">
             {info.kind === 'youtube' ? 'YouTube' : 'Vimeo'}
           </TapeLabel>
-          {item.caption ? (
-            <span
-              className="mt-2 block"
-              style={{ fontSize: '0.95rem', lineHeight: 1.35 }}
-            >
-              {item.caption}
-            </span>
-          ) : null}
         </span>
         <span className="print__sig">{item.name}</span>
       </a>
@@ -159,9 +144,7 @@ function VideoCard({ item }) {
       style={{ transform: `rotate(${tilt}deg)`, color: 'var(--punk-ink)' }}
     >
       <TapeLabel size="sm">Link</TapeLabel>
-      <span className="t-brush mt-3 block" style={{ fontSize: '1.15rem', lineHeight: 1.25 }}>
-        {item.caption || item.name}
-      </span>
+      <span className="print__sig">{item.name}</span>
       <span className="mt-2 block" style={{ fontSize: '0.95rem', wordBreak: 'break-all' }}>
         {info.host}
       </span>
@@ -188,7 +171,7 @@ function Lightbox({ item, onClose }) {
       className="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={item.caption || `Photo from ${item.name}`}
+      aria-label={`Photo from ${item.name}`}
       onClick={onClose}
     >
       <div
@@ -200,7 +183,7 @@ function Lightbox({ item, onClose }) {
           <div className="print__frame print__frame--auto">
             {item.placeholder || !item.url ? (
               <div className="flex w-full flex-col items-center justify-center gap-4 py-20">
-                <RockHorns size={54} color="var(--punk-red)" />
+                <RockHorns size={70} color="var(--punk-red)" />
                 <p
                   className="t-heavy-flat m-0"
                   style={{ color: 'var(--punk-paper)', letterSpacing: '0.08em' }}
@@ -212,16 +195,11 @@ function Lightbox({ item, onClose }) {
               <img
                 className="print__img"
                 src={item.url}
-                alt={item.caption || `Photo from ${item.name}`}
+                alt={`Photo from ${item.name}`}
                 style={{ maxHeight: '72vh', objectFit: 'contain' }}
               />
             )}
           </div>
-          {item.caption ? (
-            <p className="mt-3 mb-0 px-1" style={{ fontSize: '1rem' }}>
-              {item.caption}
-            </p>
-          ) : null}
           <p className="print__sig">{item.name}</p>
         </div>
         <div className="mt-5 flex justify-center">
@@ -268,8 +246,8 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
         {empty ? (
           <div className="max-w-xl">
             <TornScrap seed="tapes-empty" tone="paper" className="px-6 py-9">
-              <p className="t-brush m-0" style={{ fontSize: 'clamp(1.5rem, 5vw, 2.2rem)' }}>
-                The tapes are blank. Be the first.
+              <p className="m-0" style={{ fontSize: 'clamp(1.2rem, 3.6vw, 1.8rem)' }}>
+                <RansomText text="The tapes are blank. Be the first." />
               </p>
               <button
                 type="button"

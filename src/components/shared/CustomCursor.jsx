@@ -1,6 +1,8 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+
+import { FLIP, SOLID, VIEW_H, VIEW_W } from './RockHorns';
 import { useEffect, useRef, useState } from 'react';
 
 /**
@@ -54,7 +56,7 @@ export default function CustomCursor() {
       raf = 0;
       const el = hornsRef.current;
       if (el) {
-        el.style.transform = `translate3d(${x - 5}px, ${y - 4}px, 0)`;
+        el.style.transform = `translate3d(${x - 4}px, ${y - 2}px, 0)`;
         el.style.opacity = overText ? '0' : '1';
       }
     };
@@ -111,18 +113,25 @@ export default function CustomCursor() {
       <svg
         ref={hornsRef}
         className="cursor-horns"
-        viewBox="0 0 30 30"
+        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         aria-hidden="true"
         focusable="false"
         style={{ opacity: 0 }}
       >
-        <path
-          d="M6.6 17.2V5.4a2.7 2.7 0 0 1 5.4 0v9.4h1.9c0-2.1 3.1-2.1 3.1 0v.9h2.3V8.1a2.7 2.7 0 0 1 5.4 0v10.1c0 5.6-4.1 9.6-9.6 9.6s-9.6-4-9.6-9.6z"
-          fill="var(--punk-red)"
-          stroke="var(--punk-paper)"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        />
+        {/* Drawn twice: a paper rim underneath, then the red fill on top. A
+            single stroked path would put half the rim inside the silhouette and
+            eat the shape. The rim is what keeps the cursor visible over both the
+            black hero and the paper sections. */}
+        <g transform={FLIP}>
+          <path
+            d={SOLID[0]}
+            fill="none"
+            stroke="var(--punk-paper)"
+            strokeWidth="900"
+            strokeLinejoin="round"
+          />
+          <path d={SOLID[0]} fill="var(--punk-red)" />
+        </g>
       </svg>
       {flashes.map((f) => (
         // Position comes from left/top, never transform: the punk-flash keyframes

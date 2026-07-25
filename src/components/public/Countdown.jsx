@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import RansomText from '@/components/shared/RansomText';
 import StarCluster from '@/components/shared/StarCluster';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TornScrap from '@/components/shared/TornScrap';
@@ -158,11 +159,8 @@ export default function Countdown({ targetIso }) {
 
       <TornScrap seed="countdown-scrap" tone="paper" className="crumple px-5 py-8 md:px-10">
         {done ? (
-          <p
-            className="t-brush m-0 text-center"
-            style={{ color: 'var(--punk-red)', fontSize: 'clamp(2.6rem, 12vw, 6rem)' }}
-          >
-            50 TODAY
+          <p className="m-0 text-center" style={{ fontSize: 'clamp(2rem, 8vw, 4rem)' }}>
+            <RansomText text="50 TODAY" />
           </p>
         ) : (
           <>

@@ -201,6 +201,20 @@ export default function AdminPage() {
     setBusyId(body.id || null);
     setError('');
     try {
+      /* The Top Six is an ordered array on site_settings rather than a flag on
+         each row, so adding and removing is a settings write, not a row write.
+         Doing the arithmetic here keeps the API surface to one settings action. */
+      if (action === 'topsix') {
+        const current = settings?.top_six || [];
+        const next = body.add
+          ? current.includes(body.id)
+            ? current
+            : [...current, body.id].slice(0, 6)
+          : current.filter((x) => x !== body.id);
+        await onSaveSettings({ top_six: next });
+        return;
+      }
+
       if (!live) {
         setDemoRows((prev) =>
           (prev || [])
@@ -316,7 +330,7 @@ export default function AdminPage() {
       <div className="mx-auto max-w-5xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <RockHorns size={30} color="var(--punk-red)" />
+            <RockHorns size={38} color="var(--punk-red)" />
             <h1 className="t-heavy m-0" style={{ fontSize: '2rem' }}>
               Admin
             </h1>
@@ -362,7 +376,12 @@ export default function AdminPage() {
         ) : null}
 
         {tab === 'wall' ? (
-          <WallAdmin rows={visible} onAction={onAction} busyId={busyId} />
+          <WallAdmin
+            rows={visible}
+            onAction={onAction}
+            busyId={busyId}
+            topSix={settings?.top_six || []}
+          />
         ) : null}
 
         {tab === 'rejected' ? (
@@ -376,6 +395,8 @@ export default function AdminPage() {
             onExport={onExport}
             busy={busy}
             moderationOn={moderationOn}
+            topSix={settings?.top_six || []}
+            allRows={live ? rows : source}
           />
         ) : null}
       </div>

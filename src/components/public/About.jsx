@@ -1,5 +1,6 @@
 import BrushUnderline from '@/components/shared/BrushUnderline';
 import DoodleField from '@/components/shared/DoodleField';
+import RansomText from '@/components/shared/RansomText';
 import RockHorns from '@/components/shared/RockHorns';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TornScrap from '@/components/shared/TornScrap';
@@ -22,12 +23,8 @@ export default function About({ body }) {
         >
           <TapeLabel className="mb-5">The short version</TapeLabel>
 
-          <h2
-            id="about-heading"
-            className="t-brush m-0 mb-1"
-            style={{ fontSize: 'clamp(2rem, 6vw, 3.2rem)' }}
-          >
-            About Chris
+          <h2 id="about-heading" className="m-0 mb-1" style={{ fontSize: 'clamp(1.6rem, 5vw, 2.6rem)' }}>
+            <RansomText text="About Chris" />
           </h2>
           <div style={{ maxWidth: '14rem' }}>
             <BrushUnderline seed="about-heading" />
@@ -46,7 +43,7 @@ export default function About({ body }) {
             className="mt-8 inline-flex items-center gap-3 no-underline"
             style={{ color: 'var(--punk-ink)' }}
           >
-            <RockHorns size={26} color="var(--punk-red)" />
+            <RockHorns size={34} color="var(--punk-red)" />
             <span
               className="t-heavy-flat"
               style={{ fontSize: '1.25rem', letterSpacing: '0.05em' }}

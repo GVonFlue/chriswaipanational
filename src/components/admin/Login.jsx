@@ -19,7 +19,7 @@ export default function Login({ demo, onSubmit, error, busy }) {
     <main className="admin-shell flex items-center justify-center px-5 py-20">
       <div className="admin-card w-full max-w-md">
         <div className="mb-6 flex items-center gap-3">
-          <RockHorns size={28} color="var(--punk-red)" />
+          <RockHorns size={36} color="var(--punk-red)" />
           <TapeLabel>Sign in</TapeLabel>
         </div>
 

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import BrushUnderline from '@/components/shared/BrushUnderline';
 import DoodleField from '@/components/shared/DoodleField';
+import RansomText from '@/components/shared/RansomText';
 import RockHorns from '@/components/shared/RockHorns';
-import StarCluster from '@/components/shared/StarCluster';
 import TornScrap from '@/components/shared/TornScrap';
 
 /**
@@ -130,21 +130,19 @@ export default function Hero({ headline, subline, hasPortrait = false }) {
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-5 py-20 md:grid-cols-[1.25fr_0.75fr] md:px-8">
         <div>
-          {/* Paper, not red: this row sits on top of the red slab. */}
-          <div className="mb-5 flex items-center gap-3">
-            <RockHorns size={30} color="var(--punk-paper)" />
-            <StarCluster seed="hero" scale={0.8} color="var(--punk-paper)" />
+          {/* The full mark, stars included, in paper because this row sits on
+              top of the red slab. No separate StarCluster here: the logo brings
+              its own three stars and two sets in one corner is just noise. */}
+          <div className="mb-6 flex items-center gap-3">
+            <RockHorns size={92} color="var(--punk-paper)" withStars />
           </div>
 
           <h1
             id="hero-headline"
-            className="t-brush m-0"
-            style={{
-              fontSize: 'clamp(2.6rem, 11vw, 6.5rem)',
-              color: 'var(--punk-paper)',
-            }}
+            className="m-0"
+            style={{ fontSize: 'clamp(1.9rem, 6.4vw, 4.2rem)' }}
           >
-            {headline}
+            <RansomText text={headline} />
           </h1>
 
           <div className="mt-6 max-w-xl">
