@@ -1,0 +1,854 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   BRAND TOKENS
+   Every colour and font on the site resolves here. Changing the red or a font
+   is a one line edit in this block and nowhere else. Fonts arrive from Google
+   Fonts via the stylesheet link in src/app/layout.js.
+   ========================================================================== */
+
+:root {
+  --punk-red: #e01f26;
+  --punk-red-dk: #a8141a;
+  --punk-black: #0a0a0a;
+  --punk-paper: #f7f5f2;
+  --punk-grey: #c9c9c9;
+  --punk-ink: #1a1a1a;
+
+  --font-brush: 'Permanent Marker', 'Bradley Hand', cursive;
+  --font-heavy: 'Anton', 'Haettenschweiler', 'Arial Narrow', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Anton has no italic. His real brand leans hard right, so heavy headings
+     get this skew instead. Body copy is never skewed. */
+  --heading-skew: -7deg;
+
+  --doodle-tile: 420px;
+  --doodle-loop: 140s;
+
+  --focus: var(--punk-red);
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* Guards the 375px requirement: nothing may push the document sideways. */
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--punk-paper);
+  color: var(--punk-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Sections on black flip the focus ring so it stays visible, and flip the
+   doodle field to its dark treatment. */
+.on-black {
+  --focus: var(--punk-paper);
+  background: var(--punk-black);
+  color: var(--punk-paper);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--punk-red);
+  color: var(--punk-paper);
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-heavy);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* ==========================================================================
+   TYPE
+   ========================================================================== */
+
+.t-brush {
+  font-family: var(--font-brush);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+}
+
+.t-heavy {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  transform: skewX(var(--heading-skew));
+  transform-origin: left bottom;
+}
+
+/* Same face, no lean. For places where a skew would collide with a neighbour,
+   such as inside a tight card or a table cell. */
+.t-heavy-flat {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+
+.t-body {
+  font-family: var(--font-body);
+}
+
+/* ==========================================================================
+   THE DOODLE FIELD
+   Tiling grey line art authored at public/brand/doodle-tile.svg. It sits behind
+   everything and drifts diagonally forever, one tile per --doodle-loop, which
+   is why the loop distance equals the tile size exactly.
+   ========================================================================== */
+
+.doodle-field {
+  position: absolute;
+  inset: 0;
+  background-image: url('/brand/doodle-tile.svg');
+  background-repeat: repeat;
+  background-size: var(--doodle-tile) var(--doodle-tile);
+  background-position: 0 0;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: doodle-drift var(--doodle-loop) linear infinite;
+}
+
+/* Dark treatment: on black the same grey line art is dropped right down so it
+   reads as texture in the black rather than as a pale grid on top of it. */
+.on-black .doodle-field,
+.doodle-field--dark {
+  opacity: 0.11;
+}
+
+@keyframes doodle-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: calc(-1 * var(--doodle-tile)) calc(-1 * var(--doodle-tile));
+  }
+}
+
+/* ==========================================================================
+   TORN PAPER
+   Four ripped edge variants, assigned at random per scrap so no two match.
+   Percentage coordinates mean one polygon works at any scrap size.
+   ========================================================================== */
+
+.torn {
+  position: relative;
+}
+
+.torn-1 { clip-path: polygon(1.11% 0.55% 6.54% 4.03% 11.98% 2.00% 17.42% 1.25% 22.86% 1.43% 28.30% 2.00% 33.73% 1.28% 39.17% 1.07% 44.61% 1.67% 50.05% 4.24% 55.48% 2.22% 60.92% 1.98% 66.36% 2.27% 71.80% 3.28% 77.24% 1.26% 82.67% 1.80% 88.11% 4.04% 93.55% 2.28% 98.99% 0.82% 96.14% 6.23% 97.91% 11.64% 96.30% 17.04% 95.93% 22.45% 97.62% 27.86% 97.80% 33.27% 96.20% 38.68% 97.92% 44.09% 96.14% 49.49% 97.56% 54.90% 96.07% 60.31% 98.23% 65.72% 97.70% 71.13% 98.23% 76.53% 97.73% 81.94% 97.08% 87.35% 98.07% 92.76% 98.86% 98.17% 93.39% 97.41% 87.93% 95.90% 82.46% 97.92% 76.99% 98.02% 71.53% 97.86% 66.06% 96.20% 60.60% 97.62% 55.13% 97.26% 49.67% 98.01% 44.20% 98.08% 38.74% 95.51% 33.27% 98.18% 27.81% 96.30% 22.34% 96.87% 16.88% 98.40% 11.41% 98.97% 5.95% 98.24% 0.48% 99.48% 3.84% 93.98% 3.82% 88.49% 4.00% 82.99% 1.38% 77.49% 2.16% 72.00% 3.68% 66.50% 1.25% 61.01% 3.94% 55.51% 1.71% 50.01% 2.02% 44.52% 3.22% 39.02% 3.18% 33.53% 1.62% 28.03% 2.31% 22.54% 2.07% 17.04% 1.81% 11.54% 2.36% 6.05%); }
+
+.torn-2 { clip-path: polygon(0.64% 1.12% 6.09% 1.56% 11.54% 2.97% 16.99% 4.12% 22.44% 4.78% 27.89% 1.35% 33.34% 1.88% 38.80% 1.54% 44.25% 4.22% 49.70% 2.13% 55.15% 1.85% 60.60% 2.72% 66.05% 2.06% 71.50% 1.69% 76.95% 1.56% 82.40% 1.31% 87.85% 1.17% 93.30% 2.92% 98.75% 0.52% 95.96% 6.02% 97.61% 11.52% 97.35% 17.03% 96.08% 22.53% 95.60% 28.04% 97.61% 33.54% 95.41% 39.04% 97.93% 44.55% 97.98% 50.05% 97.29% 55.56% 94.65% 61.06% 97.65% 66.56% 95.27% 72.07% 96.88% 77.57% 95.79% 83.08% 96.10% 88.58% 95.20% 94.08% 98.14% 99.59% 92.73% 97.96% 87.32% 96.63% 81.92% 98.91% 76.51% 98.57% 71.10% 98.18% 65.69% 96.42% 60.29% 98.94% 54.88% 97.95% 49.47% 96.86% 44.06% 98.63% 38.66% 98.46% 33.25% 96.75% 27.84% 98.57% 22.43% 98.33% 17.03% 98.70% 11.62% 95.48% 6.21% 98.00% 0.80% 99.00% 1.25% 93.56% 3.38% 88.13% 2.25% 82.69% 1.50% 77.25% 3.48% 71.81% 1.72% 66.38% 2.11% 60.94% 1.43% 55.50% 1.81% 50.06% 3.02% 44.62% 1.66% 39.19% 1.74% 33.75% 2.17% 28.31% 4.06% 22.87% 1.43% 17.44% 3.02% 12.00% 3.86% 6.56%); }
+
+.torn-3 { clip-path: polygon(1.42% 1.29% 6.81% 1.75% 12.20% 2.70% 17.59% 4.69% 22.98% 2.30% 28.38% 3.50% 33.77% 3.88% 39.16% 1.60% 44.55% 3.95% 49.94% 2.44% 55.33% 2.35% 60.73% 4.34% 66.12% 2.71% 71.51% 2.00% 76.90% 3.61% 82.29% 2.24% 87.69% 1.47% 93.08% 1.50% 98.47% 1.08% 97.55% 6.51% 97.64% 11.94% 96.96% 17.37% 97.97% 22.80% 95.88% 28.23% 96.21% 33.66% 98.23% 39.09% 97.34% 44.52% 97.63% 49.95% 95.59% 55.38% 97.64% 60.81% 97.37% 66.24% 97.98% 71.67% 97.30% 77.10% 95.77% 82.53% 95.78% 87.96% 95.03% 93.39% 98.76% 98.82% 93.30% 97.31% 87.85% 98.19% 82.39% 95.06% 76.93% 95.43% 71.48% 98.19% 66.02% 97.82% 60.57% 97.66% 55.11% 97.77% 49.66% 95.92% 44.20% 98.42% 38.75% 97.47% 33.29% 97.29% 27.84% 96.16% 22.38% 97.70% 16.93% 97.72% 11.47% 98.38% 6.02% 95.41% 0.56% 98.85% 1.82% 93.43% 3.42% 88.01% 1.10% 82.59% 1.61% 77.17% 2.26% 71.75% 2.23% 66.33% 2.17% 60.91% 2.06% 55.49% 1.45% 50.07% 1.89% 44.65% 2.63% 39.23% 1.73% 33.81% 1.86% 28.39% 4.37% 22.97% 1.59% 17.55% 2.22% 12.13% 1.94% 6.71%); }
+
+.torn-4 { clip-path: polygon(1.85% 1.23% 7.22% 2.81% 12.59% 2.49% 17.96% 2.27% 23.33% 1.92% 28.70% 1.86% 34.07% 5.02% 39.44% 2.42% 44.81% 1.91% 50.18% 4.38% 55.54% 2.22% 60.91% 2.35% 66.28% 2.40% 71.65% 4.80% 77.02% 2.00% 82.39% 3.08% 87.76% 5.51% 93.13% 3.14% 98.50% 1.63% 97.06% 6.99% 95.21% 12.36% 97.99% 17.73% 97.94% 23.09% 97.81% 28.46% 96.39% 33.83% 97.93% 39.20% 98.39% 44.56% 98.59% 49.93% 97.95% 55.30% 98.62% 60.67% 95.68% 66.03% 98.52% 71.40% 98.18% 76.77% 98.40% 82.14% 97.33% 87.50% 98.80% 92.87% 99.34% 98.24% 93.89% 97.83% 88.45% 97.74% 83.00% 97.37% 77.55% 95.20% 72.10% 97.06% 66.66% 98.33% 61.21% 97.52% 55.76% 95.31% 50.32% 97.31% 44.87% 97.37% 39.42% 97.57% 33.97% 96.78% 28.53% 95.96% 23.08% 97.93% 17.63% 97.41% 12.19% 97.78% 6.74% 98.21% 1.29% 99.51% 2.55% 94.05% 2.68% 88.59% 2.48% 83.13% 3.00% 77.67% 2.40% 72.21% 1.91% 66.75% 2.46% 61.29% 2.38% 55.83% 4.26% 50.37% 2.69% 44.91% 5.30% 39.45% 3.26% 33.99% 2.04% 28.53% 2.06% 23.07% 4.84% 17.61% 2.63% 12.15% 2.52% 6.69%); }
+
+/* Hero mid-layer geometry. These live here rather than as inline styles so the
+   slab can move at the breakpoint: on a phone it has to clear the buttons, or a
+   red CTA ends up sitting on a red field. */
+.hero-slab,
+.hero-strip {
+  position: absolute;
+}
+
+/* On a phone the hero is taller than the viewport, so a percentage height would
+   stretch the slab down over the buttons and put a red CTA on a red field. Fixed
+   pixels keep it behind the headline, where it belongs. */
+.hero-slab {
+  left: -8%;
+  top: 58px;
+  width: 88%;
+  height: 250px;
+  transform: rotate(-3deg);
+  opacity: 0.96;
+}
+
+.hero-strip {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hero-slab {
+    left: -8%;
+    top: 14%;
+    width: 72%;
+    height: 38%;
+  }
+
+  .hero-strip {
+    display: block;
+    right: -4%;
+    bottom: 10%;
+    width: 30%;
+    height: 13%;
+    transform: rotate(2deg);
+    opacity: 0.9;
+  }
+}
+
+.scrap-paper {
+  background: var(--punk-paper);
+  color: var(--punk-ink);
+}
+
+.scrap-red {
+  background: var(--punk-red);
+  color: var(--punk-paper);
+  --focus: var(--punk-paper);
+}
+
+/* Crumple. An authored turbulence texture multiplied over the red at low
+   strength, which is what stops a large red scrap reading as flat vector fill.
+   Not a gradient: it is one texture at one opacity. */
+.scrap-red::after,
+.crumple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23c)'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+}
+
+/* ==========================================================================
+   RED TAPE LABELS
+   A rough red brush rectangle with white knocked-out heavy type. Type is set
+   at 19px and computed weight 700 so knocked-out white on red clears the
+   large-text contrast threshold rather than sitting just under 4.5:1.
+   ========================================================================== */
+
+.tape-label {
+  display: inline-block;
+  position: relative;
+  background: var(--punk-red);
+  color: var(--punk-paper);
+  font-family: var(--font-heavy);
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 0.28em 0.7em 0.24em;
+  /* Chewed brush ends rather than a clean rectangle. */
+  clip-path: polygon(
+    0.6% 8%, 4% 2%, 12% 6%, 24% 1.5%, 38% 7%, 52% 2%, 66% 6.5%, 79% 1.5%,
+    91% 6%, 99.4% 3%, 98% 26%, 99.5% 50%, 98% 74%, 99.4% 96%, 91% 93%,
+    79% 98.5%, 66% 93.5%, 52% 98%, 38% 93%, 24% 98.5%, 12% 94%, 4% 98%,
+    0.6% 92%, 1.8% 74%, 0.4% 50%, 1.8% 26%
+  );
+}
+
+.tape-label--sm {
+  font-size: 1.1875rem;
+  letter-spacing: 0.05em;
+  padding: 0.2em 0.55em 0.16em;
+}
+
+.tape-label--muted {
+  background: var(--punk-grey);
+  color: var(--punk-ink);
+}
+
+/* ==========================================================================
+   SECTION TITLES
+   The heading is real selectable text. It writes itself in with a left to
+   right reveal on scroll into view, and the brush underline beneath it draws
+   its own stroke with stroke-dasharray. Under reduced motion both are simply
+   already finished on first paint.
+   ========================================================================== */
+
+.section-title {
+  position: relative;
+  display: inline-block;
+  /* Stops a flex parent stretching the block, which would drag the brush
+     underline out to the full column width instead of the width of the words. */
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* Nothing is hidden by default. A title is only clipped once SectionTitle has
+   mounted, confirmed motion is allowed, and confirmed the heading is still below
+   the fold — that is what .is-armed means. With JavaScript off, with motion
+   reduced, or for a heading already on screen, the finished state is what paints
+   first and no transition ever stands between a reader and the words. */
+.section-title__text {
+  display: inline-block;
+  transition: clip-path 900ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.section-title.is-armed .section-title__text {
+  clip-path: inset(0 100% 0 0);
+}
+
+.section-title.is-armed.is-in .section-title__text {
+  clip-path: inset(0 0 0 0);
+}
+
+.brush-stroke {
+  transition: stroke-dashoffset 950ms cubic-bezier(0.22, 0.61, 0.36, 1) 180ms;
+}
+
+.is-armed .brush-stroke {
+  stroke-dasharray: var(--stroke-len, 1000);
+  stroke-dashoffset: var(--stroke-len, 1000);
+}
+
+.is-armed.is-in .brush-stroke {
+  stroke-dashoffset: 0;
+}
+
+/* ==========================================================================
+   BUTTONS — torn paper, never a rounded rectangle
+   ========================================================================== */
+
+.btn {
+  /* The point list lives in a variable so the outline pseudo-element below can
+     reuse the exact same torn shape. */
+  --btn-poly: 1% 10%, 6% 2%, 18% 8%, 32% 1%, 46% 7%, 60% 1.5%, 74% 8%, 88% 2%,
+    99% 9%, 97.5% 30%, 99% 52%, 97.5% 74%, 99% 91%, 88% 98%, 74% 92%,
+    60% 98.5%, 46% 93%, 32% 99%, 18% 92%, 6% 98%, 1% 90%, 2.5% 70%, 0.8% 50%,
+    2.5% 28%;
+  position: relative;
+  display: inline-block;
+  border: 0;
+  font-family: var(--font-heavy);
+  font-weight: 700;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.85rem 1.9rem;
+  cursor: inherit;
+  transition: transform 140ms ease, background-color 140ms ease;
+  clip-path: polygon(var(--btn-poly));
+}
+
+.btn:hover {
+  transform: translateY(-2px) rotate(-0.4deg);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: var(--punk-red);
+  color: var(--punk-paper);
+}
+
+.btn--primary:hover,
+.btn--primary:active {
+  background: var(--punk-red-dk);
+}
+
+/* Outlined buttons.
+   The outline is an inset shadow rather than a border, and the clip-path bites
+   into it in places. That is deliberate: the edge reads as a rough stamp with the
+   line breaking where the paper tore, which is the point. The admin panel drops
+   the clip entirely and uses a plain border, because that screen is meant to be
+   calm. */
+.btn--ghost {
+  background: transparent;
+  color: var(--punk-paper);
+  box-shadow: inset 0 0 0 3px var(--punk-paper);
+}
+
+.btn--ghost:hover,
+.btn--ghost:active {
+  background: var(--punk-paper);
+  color: var(--punk-black);
+}
+
+.btn--paper {
+  background: var(--punk-paper);
+  color: var(--punk-ink);
+  box-shadow: inset 0 0 0 3px var(--punk-black);
+}
+
+.btn--paper:hover,
+.btn--paper:active {
+  background: var(--punk-black);
+  color: var(--punk-paper);
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+  transform: none;
+}
+
+/* ==========================================================================
+   FORMS
+   Native cursor is restored over anything you type into, otherwise the custom
+   cursor makes text entry confusing.
+   ========================================================================== */
+
+.field {
+  width: 100%;
+  background: var(--punk-paper);
+  color: var(--punk-ink);
+  border: 3px solid var(--punk-black);
+  padding: 0.7rem 0.85rem;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  cursor: text;
+}
+
+.field:focus {
+  border-color: var(--punk-red);
+}
+
+.field::placeholder {
+  color: #6b6b6b;
+}
+
+.field-label {
+  display: block;
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.0625rem;
+  margin-bottom: 0.35rem;
+}
+
+.field-error {
+  color: var(--punk-red-dk);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-top: 0.3rem;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   THE CUSTOM CURSOR
+   The native cursor is only hidden once CustomCursor has mounted and confirmed
+   a fine pointer, so if JavaScript never runs the visitor keeps a normal
+   cursor instead of none at all.
+   ========================================================================== */
+
+@media (pointer: fine) {
+  body.punk-cursor,
+  body.punk-cursor button,
+  body.punk-cursor a,
+  body.punk-cursor summary,
+  body.punk-cursor label {
+    cursor: none;
+  }
+
+  body.punk-cursor input,
+  body.punk-cursor textarea,
+  body.punk-cursor select,
+  body.punk-cursor [contenteditable='true'] {
+    cursor: auto;
+  }
+}
+
+.cursor-horns {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  z-index: 90;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor-punk {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 91;
+  pointer-events: none;
+  font-family: var(--font-brush);
+  font-size: 2rem;
+  color: var(--punk-red);
+  animation: punk-flash 400ms ease-out forwards;
+}
+
+@keyframes punk-flash {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -120%) scale(0.85) rotate(-6deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -190%) scale(1.5) rotate(-6deg);
+  }
+}
+
+/* ==========================================================================
+   COUNTDOWN
+   ========================================================================== */
+
+.count-card {
+  background: var(--punk-black);
+  color: var(--punk-paper);
+  font-family: var(--font-heavy);
+  font-size: clamp(2.1rem, 9vw, 4rem);
+  line-height: 1;
+  padding: 0.5rem 0.15rem 0.4rem;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+  min-width: 0;
+}
+
+.count-digit {
+  display: block;
+  animation: digit-roll 380ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@keyframes digit-roll {
+  from {
+    transform: translateY(-105%);
+    opacity: 0.2;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   THE WALL
+   ========================================================================== */
+
+.wall-masonry {
+  columns: 1;
+  column-gap: 1.75rem;
+}
+
+@media (min-width: 700px) {
+  .wall-masonry {
+    columns: 2;
+  }
+}
+
+@media (min-width: 1080px) {
+  .wall-masonry {
+    columns: 3;
+  }
+}
+
+.wall-item {
+  break-inside: avoid;
+  margin-bottom: 1.75rem;
+  display: inline-block;
+  width: 100%;
+}
+
+.scrap-in {
+  animation: scrap-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: var(--in-delay, 0ms);
+}
+
+@keyframes scrap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) rotate(var(--scrap-from-rot, -5deg));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(var(--scrap-rot, 0deg));
+  }
+}
+
+/* ==========================================================================
+   THE TAPES — instant camera prints
+   ========================================================================== */
+
+.print {
+  background: var(--punk-paper);
+  padding: 0.75rem 0.75rem 3.25rem;
+  box-shadow: 0 6px 18px rgba(10, 10, 10, 0.18);
+  transition: transform 180ms ease;
+}
+
+.print:hover {
+  transform: rotate(0deg) scale(1.03);
+}
+
+.print__frame {
+  background: var(--punk-black);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.print__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.play-triangle {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 22px 0 22px 36px;
+  border-color: transparent transparent transparent var(--punk-red);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(10, 10, 10, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+/* ==========================================================================
+   CONFETTI — the one time burst at zero
+   ========================================================================== */
+
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-bit {
+  position: absolute;
+  top: -6vh;
+  animation: confetti-fall var(--fall, 1800ms) cubic-bezier(0.3, 0.1, 0.6, 1) forwards;
+  animation-delay: var(--fall-delay, 0ms);
+}
+
+@keyframes confetti-fall {
+  from {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(112vh) rotate(var(--spin, 320deg));
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   PARALLAX
+   Layer offsets are written to these variables by the Hero's scroll handler.
+   With JavaScript off, or under reduced motion, they stay at zero.
+   ========================================================================== */
+
+.parallax {
+  transform: translate3d(0, var(--par-y, 0px), 0);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   ADMIN — the back of the same house, calmer
+   ========================================================================== */
+
+.admin-shell {
+  background: var(--punk-paper);
+  min-height: 100vh;
+}
+
+/* Calmer than the public page on purpose. Same palette and same type, but square
+   edges and no drift: this is a screen where somebody is reading carefully and
+   deciding whether a message goes public. */
+.admin-shell .btn {
+  clip-path: none;
+  font-size: 1.0625rem;
+  padding: 0.6rem 1.1rem;
+  cursor: pointer;
+}
+
+.admin-shell .btn:hover,
+.admin-shell .btn:active {
+  transform: none;
+}
+
+.admin-shell .btn--paper {
+  box-shadow: none;
+  border: 3px solid var(--punk-black);
+}
+
+.admin-shell ul {
+  list-style: disc;
+}
+
+.admin-shell ul.m-0.p-0 {
+  list-style: none;
+}
+
+.admin-card {
+  background: #fff;
+  border: 2px solid var(--punk-black);
+  padding: 1.25rem;
+}
+
+.admin-tab {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.0625rem;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--punk-black);
+  background: var(--punk-paper);
+  color: var(--punk-ink);
+}
+
+.admin-tab[aria-current='true'] {
+  background: var(--punk-black);
+  color: var(--punk-paper);
+}
+
+.admin-banner {
+  background: var(--punk-red);
+  color: var(--punk-paper);
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+}
+
+.demo-badge {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 110;
+  background: var(--punk-black);
+  color: var(--punk-paper);
+  font-family: var(--font-heavy);
+  font-weight: 700;
+  font-size: 1.1875rem;
+  letter-spacing: 0.08em;
+  padding: 0.3rem 0.7rem;
+  box-shadow: inset 0 0 0 3px var(--punk-red);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   REDUCED MOTION
+   One block turns every single moving part off. The DOM is already correct and
+   fully usable on first paint, so nothing here can hide content: the reveals
+   land in their finished state rather than their starting state.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .doodle-field {
+    animation: none !important;
+  }
+
+  .section-title.is-armed .section-title__text,
+  .section-title__text {
+    clip-path: none !important;
+  }
+
+  .brush-stroke,
+  .is-armed .brush-stroke {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .scrap-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: rotate(var(--scrap-rot, 0deg)) !important;
+  }
+
+  .count-digit {
+    animation: none !important;
+  }
+
+  .confetti-layer {
+    display: none !important;
+  }
+
+  .parallax {
+    transform: none !important;
+  }
+
+  .print:hover,
+  .btn:hover,
+  .btn:active {
+    transform: none !important;
+  }
+
+  .cursor-horns,
+  .cursor-punk {
+    display: none !important;
+  }
+}
