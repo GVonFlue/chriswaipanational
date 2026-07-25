@@ -63,7 +63,35 @@ export const limits = {
   wallPageSize: 12,
   messageMin: 20,
   messageMax: 2000,
-  maxUploadBytes: 10 * 1024 * 1024,
+  /**
+   * The hard ceiling on what a browser may upload. Generous on purpose: a
+   * Samsung Ultra at full resolution and a scanned print from a real camera both
+   * clear 10MB comfortably, and a contributor who is told their photo of him
+   * from 1997 is "too big" mostly just gives up.
+   *
+   * Very little actually arrives this large, because the browser downscales
+   * before uploading. This is the backstop for the files it could not decode.
+   */
+  maxUploadBytes: 25 * 1024 * 1024,
+
+  /**
+   * Photos are downscaled in the browser before upload: long edge capped here,
+   * re-encoded as JPEG at this quality, EXIF rotation applied. A typical phone
+   * photo lands around 1 to 2MB, which keeps storage small and keeps every image
+   * under the moderation ceiling below.
+   *
+   * 3000px is still enough to print at 8x10, so nothing worth keeping is lost.
+   */
+  downscaleMaxEdge: 3000,
+  downscaleQuality: 0.9,
+
+  /**
+   * The Anthropic API will not accept a base64 image much over 5MB. Anything
+   * larger is moderated on its text alone and held for a human to look at the
+   * picture, because publishing an unexamined photo to a public page is not an
+   * acceptable failure mode.
+   */
+  moderationImageMaxBytes: 4.5 * 1024 * 1024,
   allowedImageTypes: [
     'image/jpeg',
     'image/png',

@@ -196,10 +196,22 @@ assets and are here so the assets can be regenerated rather than hand-edited.
 6. The webhook fires either way, wrapped so a spreadsheet outage can never fail
    somebody's tribute.
 
+**Photos are downscaled in the browser before upload** — long edge capped at
+3000px, re-encoded as JPEG at quality 0.9, EXIF rotation applied. A full
+resolution phone photo lands around 1 to 2MB. This exists for three reasons:
+nothing on the page displays anything near full resolution, the Supabase free
+tier is 1GB of storage, and the moderation API refuses base64 images much over
+5MB. The bucket ceiling of 25MB is the backstop for files the browser could not
+decode, which in practice means HEIC on a desktop browser.
+
 **Moderation fails closed.** No API key, a timeout, a non-200, or unparseable
 output all leave the submission pending with `ai_reason` set to
 `moderation unavailable`. A moderation outage never auto-publishes. With no API
-key at all the admin panel shows a persistent banner saying so.
+key at all the admin panel shows a persistent banner saying so. A photo too large
+to send to the model is treated the same way: the message text is still
+moderated, but the row is held so a human looks at the picture. Publishing an
+unexamined image to a public page with his name on it is not an acceptable
+failure mode.
 
 The judgment that matters: this is a wall for a man whose whole brand is
 irreverent punk rock. Affectionate roasting, profanity and friends giving him a

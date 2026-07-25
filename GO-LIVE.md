@@ -61,6 +61,8 @@ bucket. There is nothing else to click in the database.
 2. You should see a bucket named **tributes**.
 3. Tap it, then tap the **⋯** menu, then **Edit bucket**.
 4. Confirm **Public bucket** is **off**.
+5. Confirm **File size limit** reads **25 MB**. The migration sets this, so it
+   should already be right. If you are editing it by hand, 25 is the number.
 
 This matters. If that bucket is public, every held and rejected photo becomes
 readable by anyone with the URL, including ones your moderation deliberately

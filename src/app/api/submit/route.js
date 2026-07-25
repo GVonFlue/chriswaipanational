@@ -124,6 +124,8 @@ export async function POST(request) {
   /* 5. Moderate. The image goes in the same call as the text so one judgment
         covers both. */
   let imageBase64 = null;
+  let photoUnexamined = false;
+
   if (mediaKey) {
     try {
       const { data: blob, error: dlErr } = await sb.storage
@@ -131,10 +133,23 @@ export async function POST(request) {
         .download(mediaKey);
       if (dlErr) throw dlErr;
       const buf = Buffer.from(await blob.arrayBuffer());
-      if (buf.byteLength <= limits.maxUploadBytes) {
+
+      if (buf.byteLength <= limits.moderationImageMaxBytes) {
         imageBase64 = buf.toString('base64');
+      } else {
+        /* Over what the moderation API will accept as a base64 image. The
+           browser downscales before upload so this is rare, but when it happens
+           the text is still moderated and the photo goes to a human. Publishing
+           a picture nobody and nothing has looked at, onto a public page with
+           his name on it, is not a failure mode worth accepting. */
+        photoUnexamined = true;
+        console.warn(
+          `[submit] photo ${buf.byteLength} bytes exceeds the moderation limit, holding for review`
+        );
       }
     } catch (err) {
+      // Could not read it back at all. Same conclusion: a human looks at it.
+      photoUnexamined = true;
       console.error('[submit] could not read upload for moderation', err);
     }
   }
@@ -148,11 +163,14 @@ export async function POST(request) {
     imageMediaType: mediaKey ? mediaTypeFor(mediaKey) : undefined,
   });
 
-  const clean = verdict.verdict === 'clean' && verdict.available;
+  const clean = verdict.verdict === 'clean' && verdict.available && !photoUnexamined;
 
   const patch = {
-    ai_verdict: verdict.verdict,
-    ai_reason: verdict.reason || null,
+    ai_verdict: photoUnexamined ? 'flag' : verdict.verdict,
+    ai_reason: photoUnexamined
+      ? 'The photo was too large to check automatically, so it needs a human look. The message itself: ' +
+        (verdict.reason || 'nothing objectionable found.')
+      : verdict.reason || null,
     ai_themes: verdict.themes || [],
     ai_raw: verdict.raw || null,
   };

@@ -28,6 +28,72 @@ function extOf(name) {
   return m ? m[1].toLowerCase() : '';
 }
 
+function mib(bytes) {
+  return Math.round(bytes / (1024 * 1024));
+}
+
+/**
+ * Downscales a photo in the browser before it is uploaded.
+ *
+ * Three problems this solves at once: a full resolution phone photo is far
+ * larger than anything this page displays, storage on the Supabase free tier is
+ * 1GB, and the moderation API refuses base64 images much over 5MB, which would
+ * quietly send every large photo to manual review.
+ *
+ * Anything the browser cannot decode is returned untouched. HEIC is the case
+ * that matters: Safari decodes it, Chrome on a desktop does not, and iOS usually
+ * converts to JPEG on its way out of the photo picker anyway. When decoding
+ * fails the original is uploaded as-is and the server holds it for review rather
+ * than guessing.
+ */
+async function downscaleImage(file) {
+  if (typeof createImageBitmap === 'undefined' || typeof document === 'undefined') {
+    return file;
+  }
+
+  let bitmap;
+  try {
+    // from-image applies the EXIF rotation, so portrait photos do not arrive
+    // lying on their side.
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    return file;
+  }
+
+  try {
+    const longest = Math.max(bitmap.width, bitmap.height);
+    const scale = Math.min(1, limits.downscaleMaxEdge / longest);
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', limits.downscaleQuality)
+    );
+    if (!blob) return file;
+
+    // Only take the re-encode if it actually helped. A small, already optimised
+    // image can come out of the canvas bigger than it went in.
+    if (blob.size >= file.size) return file;
+
+    const base = (file.name || 'photo').replace(/\.[a-z0-9]+$/i, '');
+    return new File([blob], `${base}.jpg`, {
+      type: 'image/jpeg',
+      lastModified: Date.now(),
+    });
+  } catch {
+    return file;
+  } finally {
+    bitmap.close?.();
+  }
+}
+
 export default function SubmitForm({ demo = false }) {
   const [values, setValues] = useState({
     name: '',
@@ -37,7 +103,13 @@ export default function SubmitForm({ demo = false }) {
     videoUrl: '',
     website: '', // honeypot
   });
+  // `file` is always the prepared, downscaled version. The original is never
+  // held onto: preparing at selection time rather than at submit time means the
+  // size check below judges what will actually be uploaded, not what came off
+  // the camera, and the contributor finds out immediately instead of after
+  // filling in the whole form.
   const [file, setFile] = useState(null);
+  const [preparing, setPreparing] = useState(false);
   const [errors, setErrors] = useState({});
   const [state, setState] = useState('idle'); // idle | sending | done | held | error
   const [serverError, setServerError] = useState('');
@@ -75,8 +147,12 @@ export default function SubmitForm({ demo = false }) {
     }
 
     if (file) {
+      // Only reachable when the browser could not decode the image to shrink it,
+      // which in practice means HEIC on a desktop browser.
       if (file.size > limits.maxUploadBytes)
-        next.file = 'That photo is over 10MB. A smaller one will do.';
+        next.file = `We could not shrink that one, and it is over ${mib(
+          limits.maxUploadBytes
+        )}MB. A smaller copy, or a screenshot of it, will work.`;
       else if (!limits.allowedImageExtensions.includes(extOf(file.name)))
         next.file = 'JPG, PNG, HEIC or WebP, please.';
     }
@@ -102,10 +178,12 @@ export default function SubmitForm({ demo = false }) {
     try {
       let mediaKey = '';
       if (file) {
+        const upload = file; // already downscaled when it was chosen
+
         const res = await fetch('/api/upload-url', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ filename: file.name, contentType: file.type }),
+          body: JSON.stringify({ filename: upload.name, contentType: upload.type }),
         });
         const data = await res.json();
         if (!res.ok || !data.signedUrl) {
@@ -113,8 +191,8 @@ export default function SubmitForm({ demo = false }) {
         }
         const put = await fetch(data.signedUrl, {
           method: 'PUT',
-          headers: { 'content-type': file.type || 'application/octet-stream' },
-          body: file,
+          headers: { 'content-type': upload.type || 'application/octet-stream' },
+          body: upload,
         });
         if (!put.ok) throw new Error('That photo would not upload.');
         mediaKey = data.objectKey;
@@ -332,14 +410,37 @@ export default function SubmitForm({ demo = false }) {
                     type="file"
                     className="field"
                     accept={limits.allowedImageTypes.join(',')}
-                    onChange={(e) => {
-                      setFile(e.target.files?.[0] || null);
+                    onChange={async (e) => {
+                      const raw = e.target.files?.[0] || null;
                       setErrors((p) => ({ ...p, file: undefined }));
+                      if (!raw) {
+                        setFile(null);
+                        return;
+                      }
+                      setPreparing(true);
+                      try {
+                        setFile(await downscaleImage(raw));
+                      } finally {
+                        setPreparing(false);
+                      }
                     }}
                     aria-describedby="e-file-help"
                   />
-                  <p className="m-0 mt-2" id="e-file-help" style={{ fontSize: '0.95rem' }}>
-                    One image, up to 10MB.
+                  <p
+                    className="m-0 mt-2"
+                    id="e-file-help"
+                    style={{ fontSize: '0.95rem' }}
+                    aria-live="polite"
+                  >
+                    {preparing
+                      ? 'Getting that photo ready.'
+                      : file
+                        ? `Ready to send, ${
+                            file.size < 1048576
+                              ? `${Math.max(1, Math.round(file.size / 1024))}KB`
+                              : `${(file.size / 1048576).toFixed(1)}MB`
+                          }.`
+                        : 'One image. Big ones are fine, we shrink them for you.'}
                   </p>
                   {errors.file ? <p className="field-error">{errors.file}</p> : null}
                 </div>
@@ -393,9 +494,13 @@ export default function SubmitForm({ demo = false }) {
                 <button
                   type="submit"
                   className="btn btn--primary"
-                  disabled={state === 'sending'}
+                  disabled={state === 'sending' || preparing}
                 >
-                  {state === 'sending' ? 'Pinning it up' : 'Pin it to the wall'}
+                  {state === 'sending'
+                    ? 'Pinning it up'
+                    : preparing
+                      ? 'One second'
+                      : 'Pin it to the wall'}
                 </button>
                 {demo ? (
                   <p className="m-0" style={{ fontSize: '0.95rem' }}>

@@ -118,11 +118,14 @@ create policy admin_all_settings on site_settings
 -- world readable by URL.
 -- ----------------------------------------------------------------------------
 
+-- 25MB. Deliberately generous: the browser downscales photos before uploading,
+-- so almost nothing arrives near this. It is the backstop for the files the
+-- browser could not decode, usually HEIC on a desktop.
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('tributes', 'tributes', false, 10485760)
+values ('tributes', 'tributes', false, 26214400)
 on conflict (id) do update
   set public = false,
-      file_size_limit = 10485760;
+      file_size_limit = 26214400;
 
 -- No storage policies are created on purpose. With the bucket private and no
 -- policies, only the service role key can read or write it, which is exactly the
