@@ -168,7 +168,23 @@ export default function AdminPage() {
         return;
       }
       const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-      if (err) setLoginError('That email and password did not match.');
+      if (err) {
+        /* A wrong password and an unconfirmed account are completely different
+           problems with completely different fixes, and collapsing both into
+           "did not match" sends whoever is setting this up hunting for a typo
+           that does not exist. Two people use this panel, behind a path nothing
+           links to, so being specific costs nothing worth having. */
+        const m = (err.message || '').toLowerCase();
+        if (m.includes('not confirmed')) {
+          setLoginError(
+            'That account exists, but its email address has never been confirmed, so Supabase will not sign it in. Open Authentication, then Users, and confirm it there.'
+          );
+        } else if (m.includes('invalid login') || m.includes('invalid credentials')) {
+          setLoginError('That email and password did not match.');
+        } else {
+          setLoginError(err.message || 'That did not work.');
+        }
+      }
     } finally {
       setBusy(false);
     }

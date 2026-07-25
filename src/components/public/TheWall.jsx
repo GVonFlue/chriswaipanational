@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import DoodleField from '@/components/shared/DoodleField';
 import SectionTitle from '@/components/shared/SectionTitle';
@@ -35,6 +35,85 @@ export function useThemeFilter() {
   return theme;
 }
 
+/**
+ * The reader. Opens one tribute at a time, full text and full photo, with the
+ * arrow keys and Previous / Next moving through the whole filtered wall.
+ *
+ * The wall itself is for browsing, and it stays a wall — but once there are a
+ * hundred stories on it, reading them all means clicking one, then hunting for
+ * where you were. This is the fix for that: open the first one and keep pressing
+ * right.
+ */
+function Reader({ items, index, onClose, onMove }) {
+  const item = items[index];
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') onMove(1);
+      if (e.key === 'ArrowLeft') onMove(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose, onMove]);
+
+  if (!item) return null;
+
+  return (
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Story from ${item.name}`}
+      onClick={onClose}
+    >
+      <div
+        className="reader-panel"
+        onClick={(e) => e.stopPropagation()}
+        role="presentation"
+      >
+        <div className="reader-scroll">
+          <TributeScrap item={item} index={0} clamp={false} />
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => onMove(-1)}
+            disabled={index === 0}
+          >
+            Previous
+          </button>
+          <p
+            className="t-heavy-flat m-0"
+            style={{ color: 'var(--punk-paper)', fontSize: '1.0625rem' }}
+            aria-live="polite"
+          >
+            {index + 1} of {items.length}
+          </p>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => onMove(1)}
+            disabled={index === items.length - 1}
+          >
+            Next
+          </button>
+          <button type="button" className="btn btn--primary" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function sortForWall(a, b) {
   // Pinned first, then newest.
   if (Boolean(b.pinned) !== Boolean(a.pinned)) return a.pinned ? -1 : 1;
@@ -47,6 +126,7 @@ export default function TheWall({ items = [] }) {
   const theme = useThemeFilter();
   const [shown, setShown] = useState(limits.wallPageSize);
   const [everLoaded, setEverLoaded] = useState(false);
+  const [reading, setReading] = useState(null);
 
   const filtered = useMemo(() => {
     const base = items.filter((i) => (i.message || '').trim().length > 0);
@@ -60,7 +140,23 @@ export default function TheWall({ items = [] }) {
   // to have loaded pages that do not exist.
   useEffect(() => {
     setShown(limits.wallPageSize);
+    setReading(null);
   }, [theme]);
+
+  // The reader walks the whole filtered set, not just what is currently loaded,
+  // so pressing Next past the twelfth story keeps going instead of stopping at
+  // the Load More button.
+  const move = useCallback(
+    (delta) => {
+      setReading((i) => {
+        if (i === null) return i;
+        const next = i + delta;
+        if (next < 0 || next >= filtered.length) return i;
+        return next;
+      });
+    },
+    [filtered.length]
+  );
 
   const visible = filtered.slice(0, shown);
   const more = filtered.length - visible.length;
@@ -112,11 +208,23 @@ export default function TheWall({ items = [] }) {
           <div className="wall-masonry">
             {visible.map((item, i) => (
               <div className="wall-item" key={item.id}>
-                <TributeScrap item={item} index={i} animate={everLoaded && i >= limits.wallPageSize} />
+                <TributeScrap
+                  item={item}
+                  index={i}
+                  animate={everLoaded && i >= limits.wallPageSize}
+                  onOpen={() => setReading(i)}
+                />
               </div>
             ))}
           </div>
         )}
+
+        {filtered.length > 1 ? (
+          <p className="mt-8 text-center" style={{ fontSize: '1.05rem' }}>
+            Tap any story to read the whole thing, then use the arrows to go
+            through the rest.
+          </p>
+        ) : null}
 
         {more > 0 ? (
           <div className="mt-12 flex justify-center">
@@ -133,6 +241,15 @@ export default function TheWall({ items = [] }) {
           </div>
         ) : null}
       </div>
+
+      {reading !== null ? (
+        <Reader
+          items={filtered}
+          index={reading}
+          onClose={() => setReading(null)}
+          onMove={move}
+        />
+      ) : null}
     </section>
   );
 }

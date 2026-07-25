@@ -10,25 +10,25 @@ import TornScrap, { tiltFor } from '@/components/shared/TornScrap';
  * Rotation is between -3 and +3 degrees, derived from the row id so a scrap does
  * not jump to a new angle every time the wall re-renders. Scraps alternate white
  * and red by index. Pinned ones carry a rock-horns icon.
+ *
+ * If the person attached a photo it sits at the top of their own scrap, above
+ * their words, uncropped. The same photo also appears as a print in The Tapes;
+ * showing it here means the picture and the story that came with it are never
+ * separated.
  */
-export default function TributeScrap({ item, index = 0, animate = false }) {
+export default function TributeScrap({
+  item,
+  index = 0,
+  animate = false,
+  onOpen,
+  clamp = true,
+}) {
   const tone = index % 3 === 1 ? 'red' : 'paper';
   const tilt = tiltFor(item.id);
   const onRed = tone === 'red';
 
-  return (
-    <TornScrap
-      as="article"
-      seed={item.id}
-      tone={tone}
-      className={`crumple px-6 py-7 ${animate ? 'scrap-in' : ''}`}
-      style={{
-        '--scrap-rot': `${tilt}deg`,
-        '--scrap-from-rot': `${tilt - 5}deg`,
-        '--in-delay': `${Math.min(index, 11) * 55}ms`,
-        transform: `rotate(${tilt}deg)`,
-      }}
-    >
+  const body = (
+    <>
       <div className="mb-4 flex items-start justify-between gap-3">
         {item.pinned ? (
           <span className="flex items-center gap-2">
@@ -48,7 +48,31 @@ export default function TributeScrap({ item, index = 0, animate = false }) {
         />
       </div>
 
-      <p className="m-0" style={{ fontSize: '1.0625rem' }}>
+      {item.media_url ? (
+        <div
+          className="mb-5"
+          style={{
+            background: 'var(--punk-paper)',
+            padding: '0.6rem 0.6rem 0.9rem',
+            boxShadow: '0 4px 14px rgba(10,10,10,0.18)',
+          }}
+        >
+          {/* No fixed aspect ratio and no cropping: whatever shape the photo is,
+              that is the shape it keeps. */}
+          <img
+            src={item.media_url}
+            alt={`Photo from ${item.name}`}
+            loading="lazy"
+            className="block w-full"
+            style={{ height: 'auto' }}
+          />
+        </div>
+      ) : null}
+
+      <p
+        className={`m-0 ${clamp ? 'scrap-clamp' : ''}`}
+        style={{ fontSize: '1.0625rem' }}
+      >
         {item.message}
       </p>
 
@@ -68,15 +92,44 @@ export default function TributeScrap({ item, index = 0, animate = false }) {
         </div>
 
         {item.relationship ? (
-          <TapeLabel
-            size="sm"
-            className="mt-3"
-            muted={onRed}
-          >
+          <TapeLabel size="sm" className="mt-3" muted={onRed}>
             {item.relationship}
           </TapeLabel>
         ) : null}
       </div>
+    </>
+  );
+
+  const shared = {
+    seed: item.id,
+    tone,
+    className: `crumple px-6 py-7 ${animate ? 'scrap-in' : ''}`,
+    style: {
+      '--scrap-rot': `${tilt}deg`,
+      '--scrap-from-rot': `${tilt - 5}deg`,
+      '--in-delay': `${Math.min(index, 11) * 55}ms`,
+      transform: `rotate(${tilt}deg)`,
+    },
+  };
+
+  if (!onOpen) {
+    return (
+      <TornScrap as="article" {...shared}>
+        {body}
+      </TornScrap>
+    );
+  }
+
+  return (
+    <TornScrap
+      as="button"
+      type="button"
+      onClick={onOpen}
+      aria-label={`Read the whole story from ${item.name}`}
+      {...shared}
+      className={`${shared.className} scrap-button`}
+    >
+      {body}
     </TornScrap>
   );
 }

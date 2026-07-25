@@ -50,11 +50,11 @@ function Print({ item, onOpen }) {
       onClick={() => onOpen(item)}
       aria-label={`Open photo from ${item.name}`}
     >
-      <span className="print__frame block">
+      <span className="print__frame print__frame--auto block">
         {item.placeholder || !item.url ? (
           // No file behind this one. It renders as a branded card rather than a
           // broken image, and says so.
-          <span className="flex h-full w-full flex-col items-center justify-center gap-3 px-3 text-center">
+          <span className="flex w-full flex-col items-center justify-center gap-3 px-3 py-14 text-center">
             <RockHorns size={34} color="var(--punk-red)" />
             <span
               className="t-heavy-flat"
@@ -68,15 +68,29 @@ function Print({ item, onOpen }) {
             </span>
           </span>
         ) : (
-          <img className="print__img" src={item.url} alt={item.caption || `Photo from ${item.name}`} />
+          // No fixed ratio, no cropping. A real pile of prints is not all one
+          // shape either.
+          <img
+            className="print__img"
+            src={item.url}
+            alt={item.caption || `Photo from ${item.name}`}
+            loading="lazy"
+          />
         )}
       </span>
-      <span
-        className="t-brush mt-3 block px-1"
-        style={{ fontSize: '1.05rem', lineHeight: 1.25 }}
-      >
-        {item.caption || item.name}
-      </span>
+
+      {item.caption ? (
+        <span
+          className="mt-3 block px-1"
+          style={{ fontSize: '0.95rem', lineHeight: 1.35, color: 'var(--punk-ink)' }}
+        >
+          {item.caption}
+        </span>
+      ) : null}
+
+      {/* Signed by whoever sent it, in brush type, the way you would write on
+          the white strip under a print. */}
+      <span className="print__sig">{item.name}</span>
     </button>
   );
 }
@@ -119,10 +133,16 @@ function VideoCard({ item }) {
           <TapeLabel size="sm">
             {info.kind === 'youtube' ? 'YouTube' : 'Vimeo'}
           </TapeLabel>
-          <span className="t-brush mt-2 block" style={{ fontSize: '1.05rem', lineHeight: 1.25 }}>
-            {item.caption || item.name}
-          </span>
+          {item.caption ? (
+            <span
+              className="mt-2 block"
+              style={{ fontSize: '0.95rem', lineHeight: 1.35 }}
+            >
+              {item.caption}
+            </span>
+          ) : null}
         </span>
+        <span className="print__sig">{item.name}</span>
       </a>
     );
   }
@@ -177,9 +197,9 @@ function Lightbox({ item, onClose }) {
         role="presentation"
       >
         <div className="print" style={{ transform: 'none' }}>
-          <div className="print__frame">
+          <div className="print__frame print__frame--auto">
             {item.placeholder || !item.url ? (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-4">
+              <div className="flex w-full flex-col items-center justify-center gap-4 py-20">
                 <RockHorns size={54} color="var(--punk-red)" />
                 <p
                   className="t-heavy-flat m-0"
@@ -189,12 +209,20 @@ function Lightbox({ item, onClose }) {
                 </p>
               </div>
             ) : (
-              <img className="print__img" src={item.url} alt={item.caption || `Photo from ${item.name}`} />
+              <img
+                className="print__img"
+                src={item.url}
+                alt={item.caption || `Photo from ${item.name}`}
+                style={{ maxHeight: '72vh', objectFit: 'contain' }}
+              />
             )}
           </div>
-          <p className="t-brush mt-3 mb-0 px-1" style={{ fontSize: '1.2rem' }}>
-            {item.caption || item.name}
-          </p>
+          {item.caption ? (
+            <p className="mt-3 mb-0 px-1" style={{ fontSize: '1rem' }}>
+              {item.caption}
+            </p>
+          ) : null}
+          <p className="print__sig">{item.name}</p>
         </div>
         <div className="mt-5 flex justify-center">
           <button type="button" className="btn btn--primary" onClick={onClose} autoFocus>

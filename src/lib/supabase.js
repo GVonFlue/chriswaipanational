@@ -94,6 +94,8 @@ export async function loadPublished() {
     .select(
       'id, created_at, published_at, name, relationship, type, message, media_path, video_url, ai_themes, pinned, status'
     )
+    // Email is deliberately not selected. It is never needed on the public page,
+    // and the surest way not to leak it is not to fetch it.
     .eq('status', 'published')
     .order('pinned', { ascending: false })
     .order('created_at', { ascending: false });
@@ -126,14 +128,21 @@ export async function loadPublished() {
     if (signErr) console.error('[supabase] signing failed', signErr.message);
 
     withPhotos.forEach((r, i) => {
+      const url = signed?.[i]?.signedUrl || null;
+
+      // The same photo appears in two places: pinned to its own scrap on the
+      // wall, next to the words the person wrote, and again as a print in The
+      // Tapes. Attaching the URL to the row is what lets the wall show it.
+      r.media_url = url;
+
       gallery.push({
         id: r.id,
         type: 'photo',
         name: r.name,
         caption: r.message ? r.message.slice(0, 90) : '',
         created_at: r.created_at,
-        url: signed?.[i]?.signedUrl || null,
-        placeholder: !signed?.[i]?.signedUrl,
+        url,
+        placeholder: !url,
       });
     });
   }

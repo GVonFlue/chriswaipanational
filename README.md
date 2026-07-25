@@ -65,6 +65,14 @@ The spreadsheet at
 
 Names only, in `.env.example`. Values go into Vercel, never into the repo.
 
+Supabase now issues **publishable** (`sb_publishable_…`) and **secret**
+(`sb_secret_…`) keys alongside the legacy `anon` and `service_role` JWTs. Either
+generation works: `supabase-js` passes the key through as an opaque string in the
+`apikey` and `Authorization` headers and never parses it. Put the publishable key
+in `NEXT_PUBLIC_SUPABASE_ANON_KEY` and the secret key in
+`SUPABASE_SERVICE_ROLE_KEY` — the variable names are historical and the code only
+cares about the names, not the key format.
+
 `SUPABASE_SERVICE_ROLE_KEY` must never be imported into a client component. It
 has no `NEXT_PUBLIC_` prefix so Next.js will not inline it into a browser bundle,
 and `serviceClient()` throws if it is ever called in the browser. Verified: the

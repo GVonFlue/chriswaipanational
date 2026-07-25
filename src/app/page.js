@@ -25,6 +25,22 @@ function DemoBadge() {
   );
 }
 
+/**
+ * The admin link.
+ *
+ * Deliberately small and set in the corner. It gives away that the page has a
+ * back end, which the original build hid on purpose — but it is password
+ * protected either way, and Ashley needing to remember to type /admin on a phone
+ * is a worse problem than a stranger knowing an admin panel exists.
+ */
+function AdminLink() {
+  return (
+    <a href="/admin" className="admin-link">
+      Admin
+    </a>
+  );
+}
+
 export default async function Page() {
   const [{ settings, demo }, { tributes, gallery, themeCounts }] = await Promise.all([
     loadSettings(),
@@ -40,6 +56,7 @@ export default async function Page() {
   return (
     <>
       {demo ? <DemoBadge /> : null}
+      <AdminLink />
 
       <main>
         <Hero

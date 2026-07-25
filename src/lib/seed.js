@@ -9,6 +9,22 @@
 
 export const DEMO = true;
 
+/**
+ * Two demo tributes carry a photo so the wall and The Tapes can be reviewed with
+ * pictures attached. These are inline SVG placeholders, not photographs: nothing
+ * in this repo pretends to be a real picture of anyone.
+ */
+function demoPhoto(label, w, h) {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<rect width="${w}" height="${h}" fill="#0A0A0A"/>` +
+    `<text x="50%" y="50%" fill="#E01F26" font-family="sans-serif" font-size="${Math.round(w / 14)}" ` +
+    `font-weight="bold" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+
+
 export const demoSettings = {
   id: 1,
   hero_headline: "50 YEARS. THIS ONE'S A MEMORY.",
@@ -56,6 +72,7 @@ export const demoSubmissions = [
     pinned: true,
     ai_verdict: 'clean',
     ai_themes: ['friendship'],
+    media_url: demoPhoto('SAMPLE LANDSCAPE', 1200, 800),
   },
   {
     id: 'demo-03',
@@ -161,6 +178,7 @@ export const demoSubmissions = [
     pinned: false,
     ai_verdict: 'clean',
     ai_themes: ['community', 'mentorship'],
+    media_url: demoPhoto('SAMPLE PORTRAIT', 800, 1200),
   },
   {
     id: 'demo-10',

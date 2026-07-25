@@ -584,6 +584,43 @@ svg {
   width: 100%;
 }
 
+/* A scrap is a button so the whole card opens the reader. It has to shed every
+   default a button carries, or the wall turns into a grid of grey rectangles. */
+.scrap-button {
+  display: block;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: inherit;
+}
+
+.scrap-button:hover {
+  filter: brightness(1.02);
+}
+
+/* Long stories are trimmed on the wall and shown whole in the reader, so one
+   person writing five paragraphs cannot push everyone else off the screen. */
+.scrap-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 12;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.reader-panel {
+  width: min(46rem, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.reader-scroll {
+  overflow-y: auto;
+  padding: 0.5rem 0.5rem 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
 .scrap-in {
   animation: scrap-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
   animation-delay: var(--in-delay, 0ms);
@@ -606,7 +643,7 @@ svg {
 
 .print {
   background: var(--punk-paper);
-  padding: 0.75rem 0.75rem 3.25rem;
+  padding: 0.75rem 0.75rem 1rem;
   box-shadow: 0 6px 18px rgba(10, 10, 10, 0.18);
   transition: transform 180ms ease;
 }
@@ -622,11 +659,33 @@ svg {
   position: relative;
 }
 
+/* Photos keep their own shape. A square frame with object-fit: cover crops a
+   portrait shot down to its middle, which is how you lose someone's head in a
+   photo of them. Nothing here is worth cropping to make a tidy grid. */
+.print__frame--auto {
+  aspect-ratio: auto;
+}
+
 .print__img {
   width: 100%;
+  height: auto;
+  display: block;
+}
+
+.print__frame:not(.print__frame--auto) .print__img {
   height: 100%;
   object-fit: cover;
+}
+
+/* The signature on the white strip under a print. */
+.print__sig {
   display: block;
+  margin: 0.6rem 0 0;
+  padding: 0 0.25rem;
+  font-family: var(--font-brush);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--punk-ink);
 }
 
 .play-triangle {
@@ -757,6 +816,30 @@ svg {
   color: var(--punk-paper);
   font-weight: 600;
   padding: 0.75rem 1rem;
+}
+
+.admin-link {
+  position: fixed;
+  top: 0.9rem;
+  right: 1rem;
+  z-index: 95;
+  font-family: var(--font-heavy);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--punk-paper);
+  background: rgba(10, 10, 10, 0.72);
+  box-shadow: inset 0 0 0 2px var(--punk-red);
+  padding: 0.3rem 0.75rem;
+  backdrop-filter: blur(3px);
+}
+
+.admin-link:hover,
+.admin-link:focus-visible {
+  background: var(--punk-red);
+  color: var(--punk-paper);
 }
 
 .demo-badge {

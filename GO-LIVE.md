@@ -87,16 +87,59 @@ kept off the page.
 
 ## 6. Collect the three Supabase values
 
-1. Left sidebar, tap **Project Settings**, then **API**.
-2. Copy **Project URL** into your note as `NEXT_PUBLIC_SUPABASE_URL`.
-3. Under *Project API keys*, copy **anon public** into your note as
-   `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. Copy **service_role** into your note as `SUPABASE_SERVICE_ROLE_KEY`. Tap the
-   reveal icon first.
+Supabase reorganised this area in 2025. The Project URL is no longer on the API
+Keys page, and there are now two generations of keys. Both generations work with
+this app — the key is only ever passed through as an opaque string — so use the
+new one.
 
-The service_role key can read and delete everything in the project and ignores
-every security policy. It goes into Vercel and nowhere else. Never into the repo,
-never into a message, never into a browser.
+### The Project URL
+
+It is always `https://<project-ref>.supabase.co`, and the project ref is the
+random-looking string already sitting in your browser's address bar:
+
+```
+supabase.com/dashboard/project/PROJECT-REF-IS-HERE/settings/api-keys
+```
+
+So if the address bar reads `.../project/abcdefghijklmnop/...`, then your value
+is `https://abcdefghijklmnop.supabase.co`.
+
+If you would rather read it off a page than build it: left sidebar, under
+**INTEGRATIONS**, tap **Data API**. It is at the top as **Project URL**.
+
+Save it in your note as `NEXT_PUBLIC_SUPABASE_URL`.
+
+The project ref is not a secret. It is in every request the site makes from the
+browser, by design.
+
+### The two keys
+
+Stay on the **Publishable and secret API keys** tab. Ignore *Legacy anon,
+service_role API keys* — those still work, but Supabase is phasing them out and
+there is no reason to start on the old ones.
+
+1. Under **Publishable key**, copy the `sb_publishable_…` value. Save it as
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Scroll to **Secret keys**. If one already exists, tap the **⋯** menu and
+   **Reveal**, then copy it. If the list is empty, tap **New secret key**, name
+   it `chriswaipanational`, create it, and copy the `sb_secret_…` value
+   immediately — you cannot see it again after closing the dialog.
+   Save it as `SUPABASE_SERVICE_ROLE_KEY`.
+
+The variable names stay exactly as written above even though the keys are no
+longer literally called anon and service_role. They are just names the code looks
+for; renaming them would break the build.
+
+### Which key goes where, and why it matters
+
+The publishable key is safe in a browser **because** the migration in step 3
+turned on row level security and wrote the policies. Public visitors can read
+published tributes and nothing else — not pending ones, not rejected ones, not
+email addresses.
+
+The secret key ignores every one of those policies. It can read and delete
+everything in the project. It goes into Vercel and nowhere else. Never into the
+repo, never into a chat message, never into anything that runs in a browser.
 
 ---
 
@@ -150,9 +193,8 @@ never into a message, never into a browser.
 2. Tap **Add New**, then **Project**.
 3. Find `chriswaipanational` and tap **Import**.
 4. Leave Framework Preset as **Next.js**. Leave every build setting alone.
-5. Expand **Environment Variables** and add these seven, one at a time. Name on
-   the left, value on the right. Apply each to **Production**, **Preview** and
-   **Development**.
+5. Expand **Environment Variables** and add these seven. Each one goes in
+   **once**, not once per environment.
 
    | Name | Value |
    |---|---|
@@ -162,7 +204,60 @@ never into a message, never into a browser.
    | `ANTHROPIC_API_KEY` | from step 7 |
    | `GOOGLE_SHEETS_WEBHOOK_URL` | from step 8 |
    | `IP_HASH_SALT` | any long random string you invent, for example a password manager's 40 character output |
-   | `NEXT_PUBLIC_SITE_URL` | `https://chriswaipanational.com` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://chriswaipanational.com`, or your `.vercel.app` URL if you have not bought the domain yet — see below |
+
+   **Environments:** leave the dropdown on its default, **Production and
+   Preview**. Do not add anything three times.
+
+   *Production* is the live site. *Preview* is the temporary copy Vercel builds
+   whenever you push a change, so you can check something before it goes live —
+   worth having, because without these values a preview silently falls back to
+   demo data and looks broken. *Development* only applies if you run the site on
+   your own machine through the Vercel CLI, which you are not doing; a local
+   `.env.local` file covers that case instead.
+
+   **The fast way to enter them:** click into the **Key** field and paste all
+   seven lines at once, in `NAME=value` form, like a `.env` file. Vercel splits
+   them into separate rows automatically. If it does not on your browser, fall
+   back to entering them one at a time.
+
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+   SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
+   ANTHROPIC_API_KEY=sk-ant-...
+   GOOGLE_SHEETS_WEBHOOK_URL=https://script.google.com/macros/s/..../exec
+   IP_HASH_SALT=paste-a-long-random-string-here
+   NEXT_PUBLIC_SITE_URL=https://chriswaipanational.com
+   ```
+
+   `IP_HASH_SALT` is not issued by anyone — you invent it. It is mixed into the
+   hash of each submitter's IP address so the database never stores a real one.
+   Any long random string works. Set it once and do not change it later, or the
+   rate limiter loses track of who has already submitted.
+
+### If you have not bought the domain yet
+
+Deploy anyway. Skip step 10 and come back to it. Vercel gives every project a
+free `something.vercel.app` address that works immediately, and the site is fully
+functional on it — submissions, moderation, email, the admin panel, all of it.
+
+For this first deploy, put anything in `NEXT_PUBLIC_SITE_URL`. Once the deploy
+finishes, Vercel shows you the real `.vercel.app` address at the top of the
+project. Go to **Settings → Environment Variables**, change
+`NEXT_PUBLIC_SITE_URL` to that address, and redeploy.
+
+That value does one job that matters right now: it builds the **Admin panel**
+link at the bottom of every notification email. Point it at a domain you do not
+own yet and those links go nowhere, which you will notice during the end to end
+test in step 11. Everything else it feeds — the Open Graph tags and the sitemap —
+is suppressed until the reveal anyway.
+
+When you do buy the domain, do step 10, then change `NEXT_PUBLIC_SITE_URL` one
+last time to `https://chriswaipanational.com` and redeploy. Nothing else changes.
+
+Buy it sooner rather than later regardless: DNS can take a few hours to settle,
+and that is not a thing you want to be discovering on the twelfth of August.
 
 6. Tap **Deploy** and wait for it to finish.
 7. Tap the preview thumbnail to open the site. The **Demo data** badge in the
