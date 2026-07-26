@@ -12,7 +12,7 @@ import TheTapes from '@/components/public/TheTapes';
 import TheSetList from '@/components/public/TheSetList';
 import TheWall from '@/components/public/TheWall';
 import TopSix from '@/components/public/TopSix';
-import { copy, site } from '@/config/site.config';
+import { copy, site, song } from '@/config/site.config';
 import { loadPublished, loadSettings } from '@/lib/supabase';
 
 // The wall changes whenever Ashley publishes something, so this page is never
@@ -60,8 +60,16 @@ export default async function Page() {
     <>
       {demo ? <DemoBadge /> : null}
       <AdminLink />
-      {/* Public page only. A moderator reading submissions does not need this. */}
-      <SongPlayer />
+
+      {/* Fixed, so it is already in the hero when the page opens and stays
+          reachable for the whole scroll. Only on the public page — the admin
+          panel does not play music at anybody. */}
+      <SongPlayer
+        src={song.src}
+        title={song.title}
+        credit={song.credit}
+        volume={song.volume}
+      />
 
       <main>
         <Hero

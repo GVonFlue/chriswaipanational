@@ -141,7 +141,7 @@ svg {
   font-family: var(--font-heavy);
   font-weight: 400;
   text-transform: uppercase;
-  line-height: 1.18;
+  line-height: 1.34;
   letter-spacing: 0;
 }
 
@@ -164,7 +164,11 @@ svg {
   position: relative;
   background: var(--punk-red);
   color: var(--punk-paper);
-  padding: var(--pt, 0.06em) var(--px, 0.11em) var(--pb, 0.06em);
+  /* Generous minimums on purpose: the chewed clip-path edges take a bite out
+     of the block, and without room to bite into they take it out of the
+     letter instead. This is what was clipping the tops and bottoms of
+     characters in longer headings. */
+  padding: var(--pt, 0.14em) var(--px, 0.15em) var(--pb, 0.14em);
   /* Negative margin so blocks overlap into one torn strip rather than sitting
      apart like separate tiles. */
   margin-right: -0.012em;
@@ -187,12 +191,12 @@ svg {
 /* Six chewed edges, assigned per letter. Small amplitude on purpose: these are
    stamp edges, not torn paper, so the bite is shallow and irregular rather than
    fibrous like the scraps. */
-.ransom-edge-1 { clip-path: polygon(2% 6%, 27% 0%, 61% 5%, 88% 1%, 100% 8%, 98% 34%, 100% 63%, 97% 92%, 74% 100%, 43% 95%, 16% 100%, 1% 93%, 3% 61%, 0% 31%); }
-.ransom-edge-2 { clip-path: polygon(0% 9%, 31% 2%, 58% 7%, 92% 0%, 99% 12%, 97% 41%, 100% 71%, 94% 96%, 66% 92%, 38% 100%, 9% 96%, 2% 84%, 5% 52%, 1% 26%); }
-.ransom-edge-3 { clip-path: polygon(3% 2%, 34% 8%, 65% 1%, 96% 6%, 100% 27%, 96% 55%, 99% 83%, 91% 99%, 61% 93%, 33% 99%, 5% 94%, 0% 72%, 4% 43%, 0% 18%); }
-.ransom-edge-4 { clip-path: polygon(1% 11%, 24% 3%, 55% 9%, 84% 2%, 100% 5%, 97% 29%, 100% 58%, 96% 88%, 79% 100%, 47% 92%, 21% 99%, 3% 90%, 6% 57%, 2% 33%); }
-.ransom-edge-5 { clip-path: polygon(4% 5%, 29% 1%, 63% 8%, 90% 3%, 100% 16%, 95% 44%, 99% 74%, 93% 95%, 69% 99%, 40% 93%, 12% 98%, 0% 87%, 4% 55%, 1% 28%); }
-.ransom-edge-6 { clip-path: polygon(0% 4%, 26% 9%, 59% 2%, 87% 7%, 99% 3%, 97% 36%, 100% 66%, 98% 91%, 72% 97%, 45% 100%, 14% 94%, 2% 97%, 5% 63%, 3% 30%); }
+.ransom-edge-1 { clip-path: polygon(0.5% 3.6% 25.4% 1.5% 48.8% 2.4% 76.8% 2.6% 99.5% 2.4% 98.9% 22.4% 98.7% 52.7% 98.5% 76.7% 98.3% 97.2% 73.7% 97.9% 49.3% 98.6% 25.0% 96.1% 1.8% 96.3% 1.1% 75.8% 1.9% 52.8% 1.8% 22.9%); }
+.ransom-edge-2 { clip-path: polygon(0.5% 0.6% 24.0% 2.0% 48.8% 3.1% 74.7% 3.6% 98.3% 0.3% 99.2% 23.2% 97.7% 49.0% 98.5% 77.0% 99.5% 98.7% 75.8% 97.7% 49.7% 97.0% 24.0% 97.0% 1.5% 97.2% 1.5% 77.1% 0.9% 51.2% 1.4% 24.9%); }
+.ransom-edge-3 { clip-path: polygon(0.5% 1.1% 25.8% 0.8% 50.3% 2.6% 74.5% 2.7% 98.3% 1.9% 98.7% 22.8% 98.7% 49.5% 98.0% 77.3% 99.5% 98.9% 76.8% 96.2% 49.7% 96.7% 23.3% 98.8% 0.5% 97.4% 0.6% 73.9% 0.4% 51.2% 1.0% 27.3%); }
+.ransom-edge-4 { clip-path: polygon(0.5% 3.3% 26.1% 1.8% 49.9% 3.0% 74.4% 2.0% 98.5% 0.5% 98.2% 26.1% 97.7% 52.2% 98.7% 77.6% 99.5% 96.8% 76.1% 96.8% 51.1% 97.0% 23.2% 99.0% 0.6% 99.4% 1.8% 72.2% 0.2% 51.5% 1.0% 27.5%); }
+.ransom-edge-5 { clip-path: polygon(0.5% 2.4% 24.6% 2.2% 48.4% 1.1% 75.3% 0.2% 99.5% 1.0% 98.7% 25.1% 99.8% 51.9% 99.3% 77.5% 99.5% 96.4% 75.5% 96.3% 48.3% 98.1% 23.6% 99.1% 1.8% 97.9% 2.3% 75.0% 1.8% 49.6% 1.0% 22.4%); }
+.ransom-edge-6 { clip-path: polygon(0.5% 1.8% 23.2% 3.5% 50.0% 2.2% 73.2% 3.4% 99.5% 0.6% 98.4% 24.4% 98.5% 49.1% 99.7% 73.2% 99.5% 96.4% 76.8% 98.5% 48.8% 99.8% 24.5% 97.2% 0.5% 99.7% 1.3% 75.4% 0.0% 51.7% 0.9% 23.5%); }
 
 /* Distress was tried here and removed on purpose.
    A CSS mask over the blocks can punch holes through ink and letterform alike,
@@ -1159,55 +1163,90 @@ svg {
   color: var(--punk-paper);
 }
 
-/* The song. Bottom left, because the demo badge sits bottom right and the admin
-   link is top right. */
+/* -------------------------------------------------------------------------
+   Music control
+
+   Fixed to the top left, opposite the Admin link, so the two never collide at
+   any width. Same slab-and-red-rule treatment as the Admin link so it reads as
+   part of the furniture rather than a browser widget.
+   ------------------------------------------------------------------------- */
 .song-toggle {
   position: fixed;
-  left: 0.9rem;
-  bottom: 0.9rem;
-  z-index: 96;
+  top: 0.9rem;
+  left: 1rem;
+  z-index: 95;
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  border: 0;
-  background: var(--punk-red);
-  color: var(--punk-paper);
+  gap: 0.4rem;
   font-family: var(--font-heavy);
   font-weight: 700;
-  font-size: 1.0625rem;
-  letter-spacing: 0.06em;
+  font-size: 0.9375rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  padding: 0.45rem 0.9rem;
-  cursor: inherit;
-  box-shadow: 0 4px 14px rgba(10, 10, 10, 0.35);
-  clip-path: polygon(
-    1% 9%, 8% 2%, 22% 7%, 38% 1%, 54% 7%, 70% 2%, 86% 8%, 99% 3%, 98% 28%,
-    99% 54%, 97% 78%, 99% 96%, 84% 92%, 66% 98%, 48% 93%, 30% 99%, 14% 94%,
-    2% 98%, 3% 72%, 1% 48%, 3% 26%
-  );
+  color: var(--punk-paper);
+  background: rgba(10, 10, 10, 0.72);
+  box-shadow: inset 0 0 0 2px var(--punk-red);
+  padding: 0.3rem 0.7rem 0.3rem 0.55rem;
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+  line-height: 1;
 }
 
-.song-toggle:hover {
-  background: var(--punk-red-dk);
+.song-toggle:hover,
+.song-toggle:focus-visible {
+  background: var(--punk-red);
 }
 
-.song-toggle__label {
-  white-space: nowrap;
+.song-toggle__icon {
+  display: inline-flex;
+  align-items: center;
 }
 
-.song-card {
-  position: fixed;
-  left: 0.9rem;
-  bottom: 0.9rem;
-  z-index: 96;
-  width: min(340px, 88vw);
-  padding: 0.7rem 0.7rem 0.9rem;
-  box-shadow: 0 8px 26px rgba(10, 10, 10, 0.45);
+.song-toggle.is-off {
+  color: var(--punk-grey);
 }
 
-@media (max-width: 480px) {
-  .song-toggle__label {
-    display: none;
+.song-toggle.is-off:hover,
+.song-toggle.is-off:focus-visible {
+  color: var(--punk-paper);
+}
+
+/* Autoplay was refused, so the button is the way in. A slow pulse on the red
+   rule draws the eye without moving the button or shifting anything around it. */
+.song-toggle.is-nudge {
+  animation: song-nudge 2.4s ease-in-out infinite;
+}
+
+@keyframes song-nudge {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 2px var(--punk-red);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 2px var(--punk-red),
+      0 0 0 4px rgba(224, 31, 38, 0.32);
+  }
+}
+
+/* Narrow phones: drop the word, keep the speaker. Two fixed pills plus a
+   headline is too much furniture across a 360px hero. */
+@media (max-width: 460px) {
+  .song-toggle {
+    left: 0.75rem;
+    padding: 0.34rem 0.44rem;
+  }
+
+  .song-toggle__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 
@@ -1282,6 +1321,13 @@ svg {
   }
 
   .count-digit {
+    animation: none !important;
+  }
+
+  /* The nudge pulse. The blanket rule above already stops it looping; this
+     stops it firing the single time as well. The button still reads as
+     "Play", which is the part that actually matters. */
+  .song-toggle.is-nudge {
     animation: none !important;
   }
 

@@ -75,22 +75,24 @@ export const postTypes = [
 ];
 
 /**
- * The song. Embedded through YouTube's player, which means the rights are
- * already cleared on their end — we are not hosting or distributing audio, and
- * no sync or master licence is needed on our side.
+ * Background music.
  *
- * VERIFY THIS LINK before launch. It should be the upload on the band's own
- * official channel, not a fan re-upload: official uploads do not get pulled, and
- * a dead embed on the page is worse than no music. Open the video on YouTube,
- * hit Share, and paste what it gives you here.
+ * The file lives in the repo at public/audio/, so there is no third party
+ * embed, no tracking, and nothing that can disappear when someone else's video
+ * gets taken down. Swapping the track is: drop the new mp3 in public/audio/ and
+ * change `src` here. Set `src` to null or '' and the player renders nothing at
+ * all — no element, no button.
  *
- * Never self-host an MP3 of this. That needs two separate licences and it is his
- * name on the domain.
+ * Only use a file the licence actually allows. This one is royalty free and
+ * supplied by the client.
  */
 export const song = {
-  title: 'Dammit',
-  artist: 'blink-182',
-  url: 'https://www.youtube.com/watch?v=A5nIG6WeQi4',
+  src: '/audio/punk-theme.mp3',
+  title: 'Punk Rock',
+  credit: 'Royalty-free instrumental, licensed for use on this page.',
+  // Background level. Loud enough to register, quiet enough that nobody
+  // reaches for their volume keys before they reach for the mute button.
+  volume: 0.55,
 };
 
 export const themes = [

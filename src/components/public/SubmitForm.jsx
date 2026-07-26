@@ -127,7 +127,9 @@ export default function SubmitForm({ demo = false }) {
   const validate = () => {
     const next = {};
     if (!values.name.trim()) next.name = 'We need a name to put on the scrap.';
-    if (!values.email.trim()) next.email = 'An email, so Ashley can reach you.';
+    // Deliberately does not name the organiser. Nothing a contributor sees
+    // should identify who is running this page.
+    if (!values.email.trim()) next.email = 'An email, so we can reach you.';
     else if (!EMAIL_RE.test(values.email.trim()))
       next.email = 'That address does not look finished.';
     if (!values.relationship.trim())

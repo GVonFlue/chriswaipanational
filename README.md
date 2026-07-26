@@ -108,6 +108,12 @@ string does not appear anywhere in `.next/static` after a production build.
 | `logo-white.png` | Placeholder wordmark, white. Replace |
 | `og-image.png` | The 1200×630 share card. Only ever emitted after the reveal |
 
+### Audio — `public/audio/`
+
+| File | What it does |
+|---|---|
+| `punk-theme.mp3` | The background track. Client-supplied, royalty-free, re-encoded to 128 kbps stereo (1.8MB, 1:53, loops). Self-hosted on purpose: no third-party embed, no tracking, and nothing that can vanish when somebody else's upload is taken down. To swap it, drop the new file in here and point `song.src` in `src/config/site.config.js` at it. Set `song.src` to an empty string and the player renders nothing at all |
+
 ### App — `src/app/`
 
 | File | What it does |
@@ -134,6 +140,7 @@ string does not appear anywhere in `.next/static` after a production build.
 | `TheTapes.jsx` | Photo prints with a lightbox, YouTube and Vimeo cards, other links as torn cards, and the empty state |
 | `TheBSides.jsx` | The five theme tape labels with counts from the model's tagging; clicking one filters the wall |
 | `SubmitForm.jsx` | The form, the honeypot, client validation, the direct-to-storage upload, and both success states |
+| `SongPlayer.jsx` | The background music and the fixed sound button. Tries to autoplay unmuted; if the browser refuses — which it will on most phones — it starts on the visitor's first tap, click, key or scroll instead of silently failing. The button is on screen from first paint, follows the whole scroll, and a mute choice is remembered for the tab. Never mounted on `/admin` |
 | `Footer.jsx` | Logo, the verbatim compliance line, and the ProyTech credit |
 
 ### Shared components — `src/components/shared/`
@@ -172,7 +179,7 @@ string does not appear anywhere in `.next/static` after a production build.
 
 | File | What it does |
 |---|---|
-| `site.config.js` | Brand tokens, default copy, the theme list, and every limit in one place |
+| `site.config.js` | Brand tokens, default copy, the post types, the theme list, the background track, and every limit in one place |
 
 ### Tools — `tools/`
 

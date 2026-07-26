@@ -65,9 +65,11 @@ export default function RansomText({
                   style={{
                     '--r': `${rand(`r${seed}`, -rotate, rotate).toFixed(2)}deg`,
                     '--y': `${rand(`y${seed}`, -shift, shift).toFixed(3)}em`,
-                    '--px': `${rand(`px${seed}`, 0.07, 0.17).toFixed(3)}em`,
-                    '--pt': `${rand(`pt${seed}`, 0.02, 0.13).toFixed(3)}em`,
-                    '--pb': `${rand(`pb${seed}`, 0.02, 0.13).toFixed(3)}em`,
+                    // Floors, not zeroes. The chewed edges need margin to bite
+                    // into or they clip the letter itself.
+                    '--px': `${rand(`px${seed}`, 0.13, 0.22).toFixed(3)}em`,
+                    '--pt': `${rand(`pt${seed}`, 0.12, 0.22).toFixed(3)}em`,
+                    '--pb': `${rand(`pb${seed}`, 0.12, 0.22).toFixed(3)}em`,
                   }}
                 >
                   {ch}
