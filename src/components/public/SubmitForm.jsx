@@ -250,7 +250,7 @@ export default function SubmitForm({ demo = false }) {
   return (
     <section
       id="leave-a-message"
-      className="on-black relative overflow-hidden py-20 md:py-28"
+      className="on-black relative overflow-hidden py-14 md:py-28"
       aria-labelledby="form-heading"
     >
       <DoodleField />

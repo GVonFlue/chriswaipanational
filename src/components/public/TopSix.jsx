@@ -31,7 +31,7 @@ export default function TopSix({ items = [], ids = [] }) {
   return (
     <section
       id="the-top-six"
-      className="graph-paper relative overflow-hidden py-20 md:py-28"
+      className="graph-paper relative overflow-hidden py-14 md:py-28"
       aria-labelledby="topsix-heading"
       style={{ background: 'var(--punk-paper)' }}
     >
@@ -47,7 +47,7 @@ export default function TopSix({ items = [], ids = [] }) {
           </SectionTitle>
         </div>
 
-        <ul className="m-0 grid list-none grid-cols-2 gap-6 p-0 md:grid-cols-3 md:gap-8">
+        <ul className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3 md:gap-8">
           {picked.map((item, i) => {
             const tone = i % 3 === 1 ? 'red' : 'paper';
             const onRed = tone === 'red';
@@ -62,7 +62,7 @@ export default function TopSix({ items = [], ids = [] }) {
                   tone={tone}
                   onClick={() => openTribute(item.id)}
                   aria-label={`Number ${i + 1}, ${item.name}. Read their story.`}
-                  className="scrap-button crumple px-4 py-5"
+                  className="scrap-button crumple px-3 py-4 md:px-4 md:py-5"
                   style={{ transform: `rotate(${tilt}deg)` }}
                 >
                   <div className="mb-3 flex items-baseline justify-between gap-2">
@@ -122,7 +122,7 @@ export default function TopSix({ items = [], ids = [] }) {
                   {item.relationship ? (
                     <p
                       className="m-0 mt-2"
-                      style={{ fontSize: '0.9rem', lineHeight: 1.3 }}
+                      style={{ fontSize: '0.95rem', lineHeight: 1.3 }}
                     >
                       {item.relationship}
                     </p>

@@ -321,7 +321,7 @@ export default function Hero({ headline, subline, hasPortrait = false }) {
         </svg>
       </div>
 
-      <div className="hero-copy relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-5 py-20 md:grid-cols-[1.25fr_0.75fr] md:px-8">
+      <div className="hero-copy relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-5 py-14 md:grid-cols-[1.25fr_0.75fr] md:px-8">
         <div>
           {/* The full mark, stars included, in paper because this row sits on
               top of the red slab. No separate StarCluster here: the logo brings

@@ -66,13 +66,14 @@ export default function TributeScrap({
             boxShadow: '0 4px 14px rgba(10,10,10,0.18)',
           }}
         >
-          {/* No fixed aspect ratio and no cropping: whatever shape the photo is,
-              that is the shape it keeps. */}
+          {/* No cropping: whatever shape the photo is, that is the shape it
+              keeps. It is only capped in height — see .scrap-photo__img — so one
+              tall portrait cannot set the height of the entire rail. */}
           <img
             src={item.media_url}
             alt={`Photo from ${item.name}`}
             loading="lazy"
-            className="block w-full"
+            className="scrap-photo__img block w-full"
             style={{ height: 'auto' }}
           />
         </div>

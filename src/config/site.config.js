@@ -66,7 +66,9 @@ export const postTypes = [
     prompt: 'Say happy birthday your way.' },
   { key: 'story', label: 'A story', short: 'Stories',
     prompt: 'Something that actually happened.' },
-  { key: 'memory', label: 'A favourite memory', short: 'Memories',
+  // US spelling: the client is in Wichita and their own scope document says
+  // "favorite memories".
+  { key: 'memory', label: 'A favorite memory', short: 'Memories',
     prompt: 'The one you always come back to.' },
   { key: 'gratitude', label: 'A note of gratitude', short: 'Gratitude',
     prompt: 'Something he did that mattered.' },

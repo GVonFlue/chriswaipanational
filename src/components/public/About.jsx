@@ -12,7 +12,7 @@ import { copy } from '@/config/site.config';
  */
 export default function About({ body }) {
   return (
-    <section className="on-black relative overflow-hidden py-20 md:py-28" aria-labelledby="about-heading">
+    <section className="on-black relative overflow-hidden py-14 md:py-28" aria-labelledby="about-heading">
       <DoodleField />
 
       <div className="relative z-10 mx-auto max-w-3xl px-5 md:px-8">
@@ -40,7 +40,7 @@ export default function About({ body }) {
 
           <a
             href="#the-wall"
-            className="mt-8 inline-flex items-center gap-3 no-underline"
+            className="tap-44 mt-8 inline-flex items-center gap-3 no-underline"
             style={{ color: 'var(--punk-ink)' }}
           >
             <RockHorns size={34} color="var(--punk-red)" />

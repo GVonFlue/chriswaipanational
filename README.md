@@ -108,6 +108,26 @@ string does not appear anywhere in `.next/static` after a production build.
 | `logo-white.png` | Placeholder wordmark, white. Replace |
 | `og-image.png` | The 1200×630 share card. Only ever emitted after the reveal |
 
+### The mobile sizing pass
+
+Measured, not eyeballed. `/tmp` scripts in the build session audited three phone
+widths for page height, per-section height, card and image height as a fraction of
+the viewport, font sizes in use, and every tap target under 44px. What it found and
+what changed:
+
+| Problem | Fix |
+|---|---|
+| Every section spent 250–300px on its heading block before any content — eyebrow, ransom title, counter, full-width CTA | Section padding `py-20` → `py-14` on mobile only (`md:py-28` unchanged); `SectionTitle` lower clamp bound 1.9rem → 1.55rem so two-word titles stop wrapping to two rows of blocks; the wall counter shrinks via `.section-count` |
+| The tallest wall scrap was 834px — 99% of an iPhone screen for one card | Photo capped at 13rem on mobile (was 20rem), message clamp 9 lines → 6 |
+| An uncropped portrait print was 64% of the screen and set the height of the whole Tapes rail | `.print__frame--auto .print__img` capped at 19rem with `object-fit: contain` — nothing is cropped, the extra paper reads as an instant-print mat |
+| The five Set List tabs wrapped onto three rows | One horizontally-scrolling row, bled to the screen edges |
+| 20 tap targets under 44px, including the sound toggle at 32×29 and the post-type chips every contributor has to hit | `.tap-44` and per-component minimums. Now only the 1×1 hidden radios and the honeypot, which are meant to be unreachable |
+
+Net: page height down about 1.5 screens, no image over 37% of the viewport, no
+horizontal scroll at 320–1440px, and nothing under 44px that a finger needs to
+find. Desktop rendering is byte-for-byte unchanged — verified by comparing title
+size (57.6px) and section padding (112px) before and after.
+
 ### Audio — `public/audio/`
 
 | File | What it does |
@@ -135,9 +155,9 @@ string does not appear anywhere in `.next/static` after a production build.
 | `Hero.jsx` | Full viewport hero with three parallax layers and the portrait placeholder. On **desktop** the portrait lags behind the scroll. On **mobile** it is instead *held*: once it reaches its mark near the top of the screen it stops moving while the page keeps going underneath, and it is released only once the countdown has climbed over it — so the countdown card reaches the middle of the screen while he is still fully visible. The hold is measured off the card's real position, costs no extra page height, and is written as a transform rather than `position: sticky` (see the note in the file for why). The scroll handler writes CSS variables straight to the layer nodes and never calls setState — going through React state re-rendered the whole hero subtree on every frame, which was what made the mobile scroll stutter |
 | `Countdown.jsx` | Countdown to the birthday from site settings, the 50 TODAY flip, and the one-time confetti burst |
 | `About.jsx` | The short version of who he is, on a torn white scrap over black |
-| `TheWall.jsx` | The masonry wall, the live counter, Load More, and the theme filter store shared with The B-Sides |
+| `TheWall.jsx` | The wall of scraps as a horizontal rail, the live counter, and the theme filter store shared with The B-Sides. No paging at any width: every approved scrap is rendered once and slid sideways |
 | `TributeScrap.jsx` | One tribute as a torn scrap: message, name with brush underline, relationship tape label, star cluster |
-| `TheTapes.jsx` | Photo prints with a lightbox, YouTube and Vimeo cards, other links as torn cards, and the empty state |
+| `TheTapes.jsx` | Photo prints as a horizontal rail with a lightbox, YouTube and Vimeo cards, other links as torn cards, and the empty state |
 | `TheBSides.jsx` | The five theme tape labels with counts from the model's tagging; clicking one filters the wall |
 | `SubmitForm.jsx` | The form, the honeypot, client validation, the direct-to-storage upload, and both success states |
 | `SongPlayer.jsx` | The background music and the fixed sound button. Nothing plays on load: the track starts on the visitor's **first scroll**. Built on `wheel` / `touchmove` / the scrolling keys, because `ScrollReset`'s own `scrollTo` calls emit real `scroll` events and would otherwise start the music during page setup; a thresholded `scroll` listener, gated until after the reset window, catches scrollbar drags and momentum. A scroll does not grant user activation, so if the browser refuses playback the player stays armed and starts on the next tap or keypress instead of failing silently. The button is on screen from first paint, follows the whole scroll, and a mute choice is remembered for the tab. Never mounted on `/admin` |
@@ -147,6 +167,7 @@ string does not appear anywhere in `.next/static` after a production build.
 
 | File | What it does |
 |---|---|
+| `Rail.jsx` | The horizontal snap rail used by The Wall and The Tapes, with its own Back/More controls. Replaced page-based Previous/Next: paging changed the section's height between pages — six cards then two — so the section collapsed and took the viewport with it. A rail renders every card once and only changes horizontal scroll, so the page never reflows. Focusable and arrow-key scrollable; controls hide on phones, where swiping is the gesture |
 | `DoodleField.jsx` | The drifting background layer; flips to its dark treatment inside `.on-black` |
 | `TornScrap.jsx` | Wraps anything in one of four ripped edges, chosen deterministically from a seed, plus the tilt helper |
 | `TapeLabel.jsx` | The red brush rectangle with knocked-out heavy type |

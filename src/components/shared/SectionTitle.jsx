@@ -91,7 +91,10 @@ export default function SectionTitle({
   tone = 'ink',
   className = '',
   strokeColor,
-  size = 'clamp(1.9rem, 6vw, 3.6rem)',
+  /* The lower bound used to be 1.9rem, which on a 390px screen wrapped every
+     two-word title onto two lines of ransom blocks and put the heading block at
+     roughly 250px before any content. Desktop is unchanged. */
+  size = 'clamp(1.55rem, 6.6vw, 3.6rem)',
 }) {
   const [ref, armed, inView] = useWriteOn();
   const d = STROKES[seedToInt(String(children)) % STROKES.length];

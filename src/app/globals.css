@@ -606,8 +606,16 @@ svg {
 /* The post-type picker. Real radio inputs, visually hidden, wrapped in labels
    styled as tape. Keeping the radios means keyboard and screen reader behaviour
    comes for free, and the focus ring lands on the label because of focus-within. */
+/* The label is the tap target: the radio itself is 1x1 and visually hidden, so
+   the chip has to carry the hit area. The torn chip is only 32px tall, which is
+   under the 44px floor for a fingertip — and this is the one control on the page
+   every contributor has to hit. The extra height is padding on the wrapper, so
+   the chip's own appearance is unchanged. */
 .posttype {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 0.3rem;
   cursor: inherit;
 }
 
@@ -791,12 +799,25 @@ svg {
 }
 
 /* Long stories are trimmed on the wall and shown whole in the reader, so one
-   person writing five paragraphs cannot push everyone else off the screen. */
+   person writing five paragraphs cannot push everyone else off the screen.
+   Nine lines rather than twelve: on a rail the tallest card sets the height of
+   the whole section, so trimming here buys back real page height. */
 .scrap-clamp {
   display: -webkit-box;
-  -webkit-line-clamp: 12;
+  -webkit-line-clamp: 9;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* A photo attached to a story is a thumbnail beside the text, not the main event
+   — the full-size version is one tap away in the reader, and in the Tapes.
+   Capped with `contain` rather than `cover` on purpose: nothing is cropped, it
+   just displays smaller. The letterboxing is invisible because the frame behind
+   it is the same paper colour. */
+.scrap-photo__img {
+  max-height: 20rem;
+  object-fit: contain;
+  object-position: center;
 }
 
 .reader-panel {
@@ -838,53 +859,213 @@ svg {
 }
 
 /* ==========================================================================
-   MOBILE RAILS
-   On a phone, six stacked scraps is several screens of scrolling for one
-   section. Below the breakpoint the wall and the tapes become horizontal
-   snap rails instead: the section is one card tall, and you swipe sideways
-   through the page you are on. Paging still gets you to the rest.
-   Cards are sized so the next one peeks in at the edge, which is what tells
-   you it scrolls without needing a label to say so.
+   RAILS
+   The Wall and the Tapes are horizontal snap rails at every width.
+
+   They used to be a masonry grid on desktop with Previous/Next paging, and a
+   rail only on phones. Paging was the problem: page one holds six cards and the
+   last holds two, so arriving at it collapsed the section by thousands of pixels
+   and took the viewport with it. Re-anchoring to the top of the section after the
+   fact still read as being thrown somewhere else, because everything you were
+   looking at had been replaced.
+
+   A rail renders every card once and never reflows the page — only the
+   horizontal scroll position changes. It is also one gesture everywhere: swipe on
+   a phone, arrows or a trackpad on a desktop.
+
+   Card widths are set so the next one is always partly visible at the edge. That
+   peek is what tells someone it scrolls, without a label having to say so.
    ========================================================================== */
 
-/* Only applied where paging is active, so a section with three items does not
-   reserve room for six. Desktop only: on a rail the height is one card. */
-@media (min-width: 700px) {
-  .paged-min {
-    min-height: 34rem;
+.rail {
+  /* Neutralises .wall-masonry's columns, which would otherwise still apply. */
+  columns: auto;
+  display: flex;
+  /* Not stretch. Flex items default to matching the tallest sibling, which on a
+     wall containing one long story with a photo meant every scrap — including a
+     two-line "happy birthday" — became 987px tall, and the section filled with
+     dead paper. Natural heights also read the way the masonry grid did: a pile of
+     scraps of different sizes rather than a row of equal cards. */
+  align-items: flex-start;
+  gap: 1.75rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* Room for the scraps' rotation so a tilted corner is not clipped. */
+  padding: 0.5rem 0.25rem 1rem;
+  margin-inline: -0.25rem;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.rail > * {
+  flex: 0 0 31.5%;
+  max-width: 31.5%;
+  margin-bottom: 0 !important;
+  scroll-snap-align: start;
+}
+
+/* The rail is the layout now, so the grid rules that made it a grid have to
+   stop applying. */
+.rail.grid {
+  display: flex;
+}
+
+@media (max-width: 1079px) {
+  .rail > * {
+    flex-basis: 46%;
+    max-width: 46%;
   }
 }
 
 @media (max-width: 699px) {
-  .mobile-rail {
-    columns: auto;
-    display: flex;
+  .rail {
     gap: 1.1rem;
-    overflow-x: auto;
-    overflow-y: visible;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    /* Room for the scraps' rotation so a tilted corner is not clipped. */
-    padding: 0.5rem 0.25rem 1rem;
-    margin-inline: -0.25rem;
   }
 
-  .mobile-rail::-webkit-scrollbar {
+  .rail > * {
+    flex-basis: 82vw;
+    max-width: 82vw;
+    /* Centred on a phone: one card at a time is the whole view. */
+    scroll-snap-align: center;
+  }
+}
+
+.rail-hint {
+  margin: 1.4rem 0 0;
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.rail-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.rail-arrow[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Phones get the swipe, so the buttons are redundant there and cost a whole row
+   of vertical space in a section that was shortened on purpose. */
+@media (max-width: 699px) {
+  .rail-controls {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   MOBILE SIZING PASS
+   Everything below is about how the page feels on a phone rather than how it
+   looks in a screenshot. The finding that drove it: each section was spending
+   250–300px on its heading block — eyebrow, ransom title, counter, a full-width
+   call to action — before a single tribute was visible, and the tallest wall
+   scrap was 834px, which is 99% of an iPhone screen for one card.
+   ========================================================================== */
+
+@media (max-width: 699px) {
+  /* A photo on a scrap is a thumbnail beside the story. At 20rem it was 38% of
+     the screen on its own, and with nine lines of text under it the card was the
+     whole viewport. */
+  .scrap-photo__img {
+    max-height: 13rem;
+  }
+
+  /* Six lines is still enough to know whether you want to read it, and the whole
+     thing is one tap away. */
+  .scrap-clamp {
+    -webkit-line-clamp: 6;
+  }
+
+  /* A print keeps its own shape — nothing here crops, which was a deliberate fix
+     earlier on. But an uncropped portrait shot off a phone is 3:4, and at full
+     card width that is 64% of the screen for one photo, which also sets the
+     height of the whole rail and leaves the landscape prints beside it floating
+     in empty space. Capping the height with `contain` shows the entire photo,
+     just smaller, and the extra paper around it reads as the mat on an instant
+     print rather than as a mistake. Full size is one tap away. */
+  .print__frame--auto .print__img {
+    max-height: 19rem;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  /* The counter beside a section title. At clamp's upper end it competed with
+     the title itself for attention and pushed the content further down. */
+  .section-count {
+    font-size: 1.15rem !important;
+  }
+}
+
+/* Tap targets. 44px is the accepted floor for a fingertip; the sound toggle was
+   32x29 and the Set List tabs were 32px tall. Padding rather than a fixed height,
+   so the visual size of the label is unchanged and only the hit area grows. */
+
+/* For controls whose visible part is a small label — a strip of tape, a line of
+   heavy type. Padding grows the hit area; the label itself is untouched. */
+.tap-44 {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.35rem;
+}
+
+.setlist-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.setlist-tab {
+  padding: 0.4rem 0.15rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 699px) {
+  .setlist-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Bleed to the screen edges so the row reads as scrollable and the first
+       chip still lines up with the heading above it. */
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+  }
+
+  .setlist-tabs::-webkit-scrollbar {
     display: none;
   }
 
-  .mobile-rail > * {
-    flex: 0 0 82vw;
-    max-width: 82vw;
-    margin-bottom: 0 !important;
-    scroll-snap-align: center;
+  .setlist-tab {
+    flex: 0 0 auto;
   }
 
-  /* The rail is the layout now, so the grid rules that made it a grid have to
-     stop applying. */
-  .mobile-rail.grid {
-    display: flex;
+  .song-toggle {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .admin-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 }
 

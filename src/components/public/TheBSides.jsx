@@ -29,7 +29,7 @@ export default function TheBSides({ counts = {} }) {
   return (
     <section
       id="the-b-sides"
-      className="graph-paper relative overflow-hidden py-20 md:py-28"
+      className="graph-paper relative overflow-hidden py-14 md:py-28"
       aria-labelledby="bsides-heading"
       style={{ background: 'var(--punk-paper)' }}
     >
@@ -69,7 +69,7 @@ export default function TheBSides({ counts = {} }) {
                     <button
                       type="button"
                       onClick={() => pick(t.key)}
-                      className="border-0 bg-transparent p-0"
+                      className="tap-44 border-0 bg-transparent"
                       aria-pressed={isActive}
                       style={{
                         cursor: 'inherit',

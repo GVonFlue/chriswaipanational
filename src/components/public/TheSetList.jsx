@@ -56,7 +56,7 @@ export default function TheSetList({ items = [] }) {
   return (
     <section
       id="the-set-list"
-      className="on-black relative overflow-hidden py-20 md:py-28"
+      className="on-black relative overflow-hidden py-14 md:py-28"
       aria-labelledby="setlist-heading"
     >
       <DoodleField />
@@ -73,7 +73,11 @@ export default function TheSetList({ items = [] }) {
           <AddYours label="Add to the wall" />
         </div>
 
-        <div className="mb-8 flex flex-wrap gap-3" role="tablist" aria-label="Kinds of tribute">
+        {/* One row that scrolls sideways on a phone rather than wrapping onto
+            three lines, which cost 100px of vertical space before any tribute
+            was visible. The buttons carry their own padding so each is a 44px
+            tap target — the labels themselves are only 32px tall. */}
+        <div className="setlist-tabs mb-8" role="tablist" aria-label="Kinds of tribute">
           {available.map((t) => (
             <button
               key={t.key}
@@ -81,7 +85,7 @@ export default function TheSetList({ items = [] }) {
               role="tab"
               aria-selected={current === t.key}
               onClick={() => setActive(t.key)}
-              className="border-0 bg-transparent p-0"
+              className="setlist-tab border-0 bg-transparent"
               style={{ cursor: 'inherit' }}
             >
               <TapeLabel muted={current !== t.key}>

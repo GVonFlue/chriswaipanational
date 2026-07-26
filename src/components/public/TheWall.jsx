@@ -4,11 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import AddYours from '@/components/shared/AddYours';
 import DoodleField from '@/components/shared/DoodleField';
+import Rail from '@/components/shared/Rail';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TributeScrap from '@/components/public/TributeScrap';
-import useIsMobile from '@/components/shared/useIsMobile';
-import { limits } from '@/config/site.config';
 
 /**
  * THE WALL. The most important section: this is where tributes live.
@@ -135,29 +134,16 @@ function sortForWall(a, b) {
 
 export default function TheWall({ items = [] }) {
   const theme = useThemeFilter();
-  const [page, setPage] = useState(0);
   const [reading, setReading] = useState(null);
   const sectionRef = useRef(null);
-  const isMobile = useIsMobile();
 
-  /* Re-anchor to the top of the section whenever the page changes.
-     This has to happen *after* React has re-rendered, not in the click handler.
-     Scrolling first and letting the layout collapse afterwards is what produced
-     the original jump: the last page holds two scraps where the first held six,
-     the section shrinks by thousands of pixels, and the viewport goes with it. */
-  const wantScroll = useRef(false);
-
-  const goToPage = useCallback((next) => {
-    wantScroll.current = true;
-    setPage(next);
-  }, []);
-
-  useEffect(() => {
-    if (!wantScroll.current) return;
-    wantScroll.current = false;
-    const el = sectionRef.current;
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [page]);
+  /* There is deliberately no paging here any more, on any width.
+     The last page held two scraps where the first held six, so arriving at it
+     collapsed the section by thousands of pixels and took the viewport with it.
+     Re-anchoring to the top of the section after the re-render made that
+     survivable but never right — every scrap you had been reading was gone.
+     Rail renders the whole set once and only scrolls sideways, so the page never
+     reflows and nothing above or below moves. */
 
   const filtered = useMemo(() => {
     const base = items.filter((i) => (i.message || '').trim().length > 0);
@@ -167,10 +153,9 @@ export default function TheWall({ items = [] }) {
     return withTheme.slice().sort(sortForWall);
   }, [items, theme]);
 
-  // A new filter resets the page size, otherwise a narrow filter would appear
-  // to have loaded pages that do not exist.
+  // A new filter closes the reader. Rail sends itself back to the start via its
+  // resetKey, so a wall narrowed to one theme never opens mid-set.
   useEffect(() => {
-    setPage(0);
     setReading(null);
   }, [theme]);
 
@@ -206,27 +191,12 @@ export default function TheWall({ items = [] }) {
     [filtered.length]
   );
 
-  /* Six at a time, paged rather than accumulated. A hundred stories on one page
-     is a mile of scrolling nobody finishes; six is a section you can take in.
-     The reader still walks all of them, so nothing is buried. */
-  const pageSize = limits.wallPageSize;
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, pages - 1);
-
-  /* On a phone the whole set lives in one horizontal rail and there is nothing to
-     page — swiping is the navigation. Paging only exists on the grid, where six
-     rows of scraps is the difference between a section and a mile of page. */
-  const visible = isMobile
-    ? filtered
-    : filtered.slice(current * pageSize, current * pageSize + pageSize);
-  const indexOffset = isMobile ? 0 : current * pageSize;
-  const showPager = !isMobile && pages > 1;
 
   return (
     <section
       id="the-wall"
       ref={sectionRef}
-      className="graph-paper relative overflow-hidden py-20 md:py-28"
+      className="graph-paper relative overflow-hidden py-14 md:py-28"
       aria-labelledby="wall-heading"
       style={{ background: 'var(--punk-paper)' }}
     >
@@ -240,7 +210,7 @@ export default function TheWall({ items = [] }) {
 
           <div className="flex flex-wrap items-center gap-5">
             <p
-              className="t-heavy m-0 whitespace-nowrap"
+              className="section-count t-heavy m-0 whitespace-nowrap"
               style={{ fontSize: 'clamp(1.4rem, 4vw, 2.2rem)' }}
               aria-live="polite"
             >
@@ -270,51 +240,28 @@ export default function TheWall({ items = [] }) {
             </p>
           </div>
         ) : (
-          <div className={`wall-masonry mobile-rail ${showPager ? 'paged-min' : ''}`}>
-            {visible.map((item, i) => (
+          <Rail
+            label="The Wall"
+            resetKey={theme || 'all'}
+            hint={
+              filtered.length > 1
+                ? 'Slide sideways through them. Tap any one to read the whole thing, then use the arrows to go through the rest.'
+                : null
+            }
+          >
+            {filtered.map((item, i) => (
               <div className="wall-item" key={item.id}>
                 <TributeScrap
                   item={item}
                   index={i}
-                  animate={current > 0}
-                  onOpen={() => setReading(indexOffset + i)}
+                  animate={false}
+                  onOpen={() => setReading(i)}
                 />
               </div>
             ))}
-          </div>
+          </Rail>
         )}
 
-        {filtered.length > 1 ? (
-          <p className="mt-8 text-center" style={{ fontSize: '1.05rem' }}>
-            {isMobile
-              ? 'Swipe sideways through them. Tap any one to read the whole thing.'
-              : 'Tap any story to read the whole thing, then use the arrows to go through the rest.'}
-          </p>
-        ) : null}
-
-        {showPager ? (
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              className="btn btn--paper"
-              onClick={() => goToPage(Math.max(0, current - 1))}
-              disabled={current === 0}
-            >
-              Previous
-            </button>
-            <p className="t-heavy-flat m-0" style={{ fontSize: '1.0625rem' }} aria-live="polite">
-              {current + 1} of {pages}
-            </p>
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => goToPage(Math.min(pages - 1, current + 1))}
-              disabled={current === pages - 1}
-            >
-              Next
-            </button>
-          </div>
-        ) : null}
       </div>
 
       {reading !== null ? (

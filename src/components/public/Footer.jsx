@@ -37,7 +37,8 @@ export default function Footer() {
           href={site.builtBy.href}
           target="_blank"
           rel="noopener noreferrer"
-          style={{ fontSize: '11px', color: 'var(--punk-grey)', textDecoration: 'none' }}
+          className="tap-44"
+          style={{ fontSize: '12px', color: 'var(--punk-grey)', textDecoration: 'none' }}
         >
           {site.builtBy.label}
         </a>

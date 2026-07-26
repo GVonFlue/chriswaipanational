@@ -4,13 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import AddYours from '@/components/shared/AddYours';
 import DoodleField from '@/components/shared/DoodleField';
+import Rail from '@/components/shared/Rail';
 import RansomText from '@/components/shared/RansomText';
 import RockHorns from '@/components/shared/RockHorns';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TornScrap, { tiltFor } from '@/components/shared/TornScrap';
-import useIsMobile from '@/components/shared/useIsMobile';
-import { limits } from '@/config/site.config';
 
 /**
  * THE TAPES. Photos and videos.
@@ -223,49 +222,26 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const [page, setPage] = useState(0);
   const sectionRef = useRef(null);
-  const isMobile = useIsMobile();
 
-  /* Paging changes the section's height — page two of seven holds one card where
-     page one held six — and the collapse drags the viewport somewhere else
-     entirely. Re-anchor after the re-render, never inside the click handler, or
-     the collapse happens after the scroll and undoes it. */
-  const wantScroll = useRef(false);
-
-  const goToPage = useCallback((next) => {
-    wantScroll.current = true;
-    setPage(next);
-  }, []);
-
-  useEffect(() => {
-    if (!wantScroll.current) return;
-    wantScroll.current = false;
-    const el = sectionRef.current;
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [page]);
+  /* There is deliberately no paging here any more, on any width.
+     Paging changed the section's height — page two of seven held one print where
+     page one held six — and the collapse dragged the viewport somewhere else
+     entirely. Re-anchoring after the re-render made it survivable but never
+     right: everything you were looking at had still been swapped out from under
+     you. Rail holds every print at once and only ever scrolls sideways, so the
+     page cannot reflow and nothing above or below moves. */
 
   const photos = items.filter((i) => i.type === 'photo');
   const videos = items.filter((i) => i.type === 'video_link' && i.video_url);
   const all = [...photos, ...videos];
   const empty = all.length === 0;
 
-  // Six prints at a time, same as the wall, so this section stays a section.
-  const pageSize = limits.tapesPageSize;
-  const pages = Math.max(1, Math.ceil(all.length / pageSize));
-  const current = Math.min(page, pages - 1);
-
-  // One rail holding everything on a phone; six per page on the grid.
-  const visible = isMobile
-    ? all
-    : all.slice(current * pageSize, current * pageSize + pageSize);
-  const showPager = !isMobile && pages > 1;
-
   return (
     <section
       id="the-tapes"
       ref={sectionRef}
-      className="on-black relative overflow-hidden py-20 md:py-28"
+      className="on-black relative overflow-hidden py-14 md:py-28"
       aria-labelledby="tapes-heading"
     >
       <DoodleField />
@@ -299,51 +275,18 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
           </div>
         ) : (
           <>
-            {/* A horizontal rail on a phone, a grid from the breakpoint up. The
-                floor under it only applies on the grid, where a one-card last
-                page would otherwise shrink the section to nothing. */}
-            <div
-              className={`grid grid-cols-2 gap-6 md:grid-cols-3 lg:gap-8 mobile-rail ${
-                showPager ? 'paged-min' : ''
-              }`}
-              style={{ alignContent: 'start' }}
-            >
-              {visible.map((item) =>
+            {/* One rail at every width, holding every print. Back and More
+                slide it; the page itself never moves. */}
+            <Rail label="The Tapes">
+              {all.map((item) =>
                 item.type === 'photo' ? (
                   <Print key={item.id} item={item} onOpen={setOpen} />
                 ) : (
                   <VideoCard key={item.id} item={item} />
                 )
               )}
-            </div>
+            </Rail>
 
-            {showPager ? (
-              <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => goToPage(Math.max(0, current - 1))}
-                  disabled={current === 0}
-                >
-                  Previous
-                </button>
-                <p
-                  className="t-heavy-flat m-0"
-                  style={{ color: 'var(--punk-paper)', fontSize: '1.0625rem' }}
-                  aria-live="polite"
-                >
-                  {current + 1} of {pages}
-                </p>
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  onClick={() => goToPage(Math.min(pages - 1, current + 1))}
-                  disabled={current === pages - 1}
-                >
-                  Next
-                </button>
-              </div>
-            ) : null}
           </>
         )}
       </div>
