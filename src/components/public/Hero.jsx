@@ -6,6 +6,7 @@ import BrushUnderline from '@/components/shared/BrushUnderline';
 import DoodleField from '@/components/shared/DoodleField';
 import RansomText from '@/components/shared/RansomText';
 import RockHorns from '@/components/shared/RockHorns';
+import { SongButton } from '@/components/public/SongPlayer';
 import TornScrap from '@/components/shared/TornScrap';
 
 /**
@@ -213,6 +214,13 @@ export default function Hero({ headline, subline, hasPortrait = false }) {
             >
               Add a photo
             </a>
+          </div>
+
+          {/* Sound control, right here at the top so nobody has to hunt for a way
+              to shut it up. The same switch follows you down the page as the
+              floating control. */}
+          <div className="mt-6">
+            <SongButton />
           </div>
         </div>
 
