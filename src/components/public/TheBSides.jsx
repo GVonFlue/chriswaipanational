@@ -29,7 +29,7 @@ export default function TheBSides({ counts = {} }) {
   return (
     <section
       id="the-b-sides"
-      className="relative overflow-hidden py-20 md:py-28"
+      className="graph-paper relative overflow-hidden py-20 md:py-28"
       aria-labelledby="bsides-heading"
       style={{ background: 'var(--punk-paper)' }}
     >

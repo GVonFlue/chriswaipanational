@@ -126,6 +126,35 @@ export default function Hero({ headline, subline, hasPortrait = false }) {
             the cascade against a utility class. */}
         <TornScrap seed="hero-red-slab" tone="red" className="hero-slab" />
         <TornScrap seed="hero-red-strip" tone="red" className="hero-strip" />
+
+        {/* Flare: spatter, dashes and streaks thrown off the slab, the way the
+            stamped artwork on his live site throws marks off its edges. Fixed
+            coordinates, not random, so it never reshuffles between renders. */}
+        <svg
+          className="hero-flare"
+          viewBox="0 0 1200 800"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g fill="var(--punk-red)">
+            <rect x="812" y="118" width="96" height="7" transform="rotate(-3 812 118)" />
+            <rect x="840" y="140" width="52" height="5" transform="rotate(-3 840 140)" />
+            <rect x="60" y="474" width="150" height="8" transform="rotate(-2 60 474)" />
+            <rect x="96" y="492" width="72" height="5" transform="rotate(-2 96 492)" />
+            <rect x="300" y="560" width="110" height="7" transform="rotate(-1.5 300 560)" />
+            <circle cx="932" cy="96" r="6" />
+            <circle cx="960" cy="126" r="3.5" />
+            <circle cx="906" cy="168" r="4.5" />
+            <circle cx="44" cy="452" r="4" />
+            <circle cx="24" cy="498" r="6" />
+            <circle cx="248" cy="512" r="3.5" />
+            <circle cx="430" cy="588" r="4.5" />
+            <path d="M918 196l26-7 4 13-26 7z" />
+            <path d="M158 508l22-6 3 11-22 6z" />
+            <path d="M470 574l20-6 3 10-20 6z" />
+          </g>
+        </svg>
       </div>
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-5 py-20 md:grid-cols-[1.25fr_0.75fr] md:px-8">

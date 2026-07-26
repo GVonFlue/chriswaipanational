@@ -190,7 +190,7 @@ export default function TheWall({ items = [] }) {
   return (
     <section
       id="the-wall"
-      className="relative overflow-hidden py-20 md:py-28"
+      className="graph-paper relative overflow-hidden py-20 md:py-28"
       aria-labelledby="wall-heading"
       style={{ background: 'var(--punk-paper)' }}
     >

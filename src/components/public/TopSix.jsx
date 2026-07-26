@@ -31,7 +31,7 @@ export default function TopSix({ items = [], ids = [] }) {
   return (
     <section
       id="the-top-six"
-      className="relative overflow-hidden py-20 md:py-28"
+      className="graph-paper relative overflow-hidden py-20 md:py-28"
       aria-labelledby="topsix-heading"
       style={{ background: 'var(--punk-paper)' }}
     >

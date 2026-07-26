@@ -1,64 +1,82 @@
 import { seedToInt } from './TornScrap';
 
 /**
- * Ransom-note lettering, borrowed from mortgagepunklive.com: every character in
- * its own block, knocked out white on red or red on white, each one rotated and
- * nudged off the baseline so the word reads as cut out and pasted down rather
- * than typeset.
+ * Ransom-note lettering, after the AMERICAN DREAM! artwork on
+ * mortgagepunklive.com: letters knocked white out of overlapping red blocks,
+ * each block a different size with a chewed edge, the whole line sitting at a
+ * slight angle as though it were stamped rather than typeset.
  *
- * Words are the unit. Each word is a nowrap group so a phrase breaks between
- * words and never mid-word, which is what keeps the stacked-block layout on the
- * reference site from falling apart at narrow widths.
+ * What makes it read as stamped rather than as a tidy grid of squares:
+ *
+ *   - blocks are mostly red with only the occasional knocked-back one, not
+ *     alternating every other letter, which is what made the first pass look
+ *     like a checkerboard
+ *   - every block gets its own width, height and edge, so no two are the same
+ *     rectangle
+ *   - blocks overlap slightly, so the word reads as one torn strip
+ *   - the whole line is rotated, on top of each letter's own rotation
  *
  * All jitter is derived from the character and its position, never Math.random,
  * so the server and the browser produce identical markup and the letters do not
  * reshuffle on every render.
  */
 
-function jitter(seed, spread) {
-  const n = seedToInt(seed) % 1000;
-  return ((n / 999) * 2 - 1) * spread;
+const EDGES = 6;
+
+function rand(seed, min, max) {
+  const n = (seedToInt(seed) % 1000) / 999;
+  return min + n * (max - min);
 }
 
 export default function RansomText({
   text = '',
   className = '',
-  invertEvery = 3,
-  rotate = 4,
-  shift = 0.05,
+  rotate = 5,
+  shift = 0.07,
+  lineTilt = -2.2,
   as: Tag = 'span',
 }) {
   const words = String(text).split(/\s+/).filter(Boolean);
   let index = 0;
 
   return (
-    <Tag className={`ransom ${className}`}>
+    <Tag className={`ransom ${className}`} style={{ '--line-tilt': `${lineTilt}deg` }}>
       {/* The real string, for assistive technology and for anything that
           computes an accessible name. Without this a screen reader walks the
           per-character spans and reads a heading out letter by letter, and
           document search stops finding the words. The blocks below are purely
           visual and hidden from the tree. */}
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{words.map((word, w) => (
-        <span className="ransom-word" key={`${word}-${w}`}>
-          {Array.from(word).map((ch, c) => {
-            const seed = `${ch}-${w}-${c}`;
-            const i = index++;
-            return (
-              <span
-                key={`${seed}-${i}`}
-                className={`ransom-ch${i % invertEvery === 1 ? ' is-invert' : ''}`}
-                style={{
-                  '--r': `${jitter(`r${seed}`, rotate).toFixed(2)}deg`,
-                  '--y': `${jitter(`y${seed}`, shift).toFixed(3)}em`,
-                }}
-              >
-                {ch}
-              </span>
-            );
-          })}
-        </span>
-      ))}</span>
+      <span aria-hidden="true" className="ransom-line">
+        {words.map((word, w) => (
+          <span className="ransom-word" key={`${word}-${w}`}>
+            {Array.from(word).map((ch, c) => {
+              const seed = `${ch}-${w}-${c}`;
+              const i = index++;
+              // Roughly one in five is knocked back, chosen from the seed rather
+              // than a fixed interval so the rhythm is uneven.
+              const invert = seedToInt(`v${seed}`) % 5 === 0;
+              const edge = (seedToInt(`e${seed}`) % EDGES) + 1;
+
+              return (
+                <span
+                  key={`${seed}-${i}`}
+                  className={`ransom-ch ransom-edge-${edge}${invert ? ' is-invert' : ''}`}
+                  style={{
+                    '--r': `${rand(`r${seed}`, -rotate, rotate).toFixed(2)}deg`,
+                    '--y': `${rand(`y${seed}`, -shift, shift).toFixed(3)}em`,
+                    '--px': `${rand(`px${seed}`, 0.07, 0.17).toFixed(3)}em`,
+                    '--pt': `${rand(`pt${seed}`, 0.02, 0.13).toFixed(3)}em`,
+                    '--pb': `${rand(`pb${seed}`, 0.02, 0.13).toFixed(3)}em`,
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
+          </span>
+        ))}
+      </span>
     </Tag>
   );
 }

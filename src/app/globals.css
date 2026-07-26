@@ -141,40 +141,65 @@ svg {
   font-family: var(--font-heavy);
   font-weight: 400;
   text-transform: uppercase;
-  line-height: 1.32;
+  line-height: 1.18;
   letter-spacing: 0;
+}
+
+/* The whole line leans, on top of each letter's own rotation. This is most of
+   what stops the result reading as a neat grid of squares. */
+.ransom-line {
+  display: inline-block;
+  transform: rotate(var(--line-tilt, -2.2deg));
+  transform-origin: left center;
 }
 
 .ransom-word {
   display: inline-block;
   white-space: nowrap;
-  margin-right: 0.34em;
+  margin-right: 0.3em;
 }
 
 .ransom-ch {
   display: inline-block;
+  position: relative;
   background: var(--punk-red);
   color: var(--punk-paper);
-  padding: 0.04em 0.085em 0.02em;
-  margin-right: 0.028em;
+  padding: var(--pt, 0.06em) var(--px, 0.11em) var(--pb, 0.06em);
+  /* Negative margin so blocks overlap into one torn strip rather than sitting
+     apart like separate tiles. */
+  margin-right: -0.012em;
   transform: rotate(var(--r, 0deg)) translateY(var(--y, 0));
 }
 
+/* Only about one letter in five knocks back. Alternating every other one reads
+   as a checkerboard, which is exactly what the reference does not do. */
 .ransom-ch.is-invert {
   background: var(--punk-paper);
   color: var(--punk-red);
-}
-
-/* On black sections the knocked-out blocks flip so the light blocks read as
-   paper scraps on the dark rather than disappearing into it. */
-.on-black .ransom-ch {
-  background: var(--punk-red);
-  color: var(--punk-paper);
+  z-index: 1;
 }
 
 .on-black .ransom-ch.is-invert {
   background: var(--punk-paper);
   color: var(--punk-black);
+}
+
+/* Six chewed edges, assigned per letter. Small amplitude on purpose: these are
+   stamp edges, not torn paper, so the bite is shallow and irregular rather than
+   fibrous like the scraps. */
+.ransom-edge-1 { clip-path: polygon(2% 6%, 27% 0%, 61% 5%, 88% 1%, 100% 8%, 98% 34%, 100% 63%, 97% 92%, 74% 100%, 43% 95%, 16% 100%, 1% 93%, 3% 61%, 0% 31%); }
+.ransom-edge-2 { clip-path: polygon(0% 9%, 31% 2%, 58% 7%, 92% 0%, 99% 12%, 97% 41%, 100% 71%, 94% 96%, 66% 92%, 38% 100%, 9% 96%, 2% 84%, 5% 52%, 1% 26%); }
+.ransom-edge-3 { clip-path: polygon(3% 2%, 34% 8%, 65% 1%, 96% 6%, 100% 27%, 96% 55%, 99% 83%, 91% 99%, 61% 93%, 33% 99%, 5% 94%, 0% 72%, 4% 43%, 0% 18%); }
+.ransom-edge-4 { clip-path: polygon(1% 11%, 24% 3%, 55% 9%, 84% 2%, 100% 5%, 97% 29%, 100% 58%, 96% 88%, 79% 100%, 47% 92%, 21% 99%, 3% 90%, 6% 57%, 2% 33%); }
+.ransom-edge-5 { clip-path: polygon(4% 5%, 29% 1%, 63% 8%, 90% 3%, 100% 16%, 95% 44%, 99% 74%, 93% 95%, 69% 99%, 40% 93%, 12% 98%, 0% 87%, 4% 55%, 1% 28%); }
+.ransom-edge-6 { clip-path: polygon(0% 4%, 26% 9%, 59% 2%, 87% 7%, 99% 3%, 97% 36%, 100% 66%, 98% 91%, 72% 97%, 45% 100%, 14% 94%, 2% 97%, 5% 63%, 3% 30%); }
+
+/* Under reduced motion nothing here moves anyway, but a rotated line can make
+   text harder to read for some people, so the tilt goes flat too. */
+@media (prefers-reduced-motion: reduce) {
+  .ransom-line {
+    transform: none;
+  }
 }
 
 /* ==========================================================================
@@ -230,12 +255,59 @@ svg {
 
 .torn-4 { clip-path: polygon(1.85% 1.23% 7.22% 2.81% 12.59% 2.49% 17.96% 2.27% 23.33% 1.92% 28.70% 1.86% 34.07% 5.02% 39.44% 2.42% 44.81% 1.91% 50.18% 4.38% 55.54% 2.22% 60.91% 2.35% 66.28% 2.40% 71.65% 4.80% 77.02% 2.00% 82.39% 3.08% 87.76% 5.51% 93.13% 3.14% 98.50% 1.63% 97.06% 6.99% 95.21% 12.36% 97.99% 17.73% 97.94% 23.09% 97.81% 28.46% 96.39% 33.83% 97.93% 39.20% 98.39% 44.56% 98.59% 49.93% 97.95% 55.30% 98.62% 60.67% 95.68% 66.03% 98.52% 71.40% 98.18% 76.77% 98.40% 82.14% 97.33% 87.50% 98.80% 92.87% 99.34% 98.24% 93.89% 97.83% 88.45% 97.74% 83.00% 97.37% 77.55% 95.20% 72.10% 97.06% 66.66% 98.33% 61.21% 97.52% 55.76% 95.31% 50.32% 97.31% 44.87% 97.37% 39.42% 97.57% 33.97% 96.78% 28.53% 95.96% 23.08% 97.93% 17.63% 97.41% 12.19% 97.78% 6.74% 98.21% 1.29% 99.51% 2.55% 94.05% 2.68% 88.59% 2.48% 83.13% 3.00% 77.67% 2.40% 72.21% 1.91% 66.75% 2.46% 61.29% 2.38% 55.83% 4.26% 50.37% 2.69% 44.91% 5.30% 39.45% 3.26% 33.99% 2.04% 28.53% 2.06% 23.07% 4.84% 17.61% 2.63% 12.15% 2.52% 6.69%); }
 
+/* Graph paper. His live site sits on a faint grid, and it stops large flat areas
+   reading as empty. Barely there on purpose: this is a surface, not a pattern. */
+.graph-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+      to right,
+      rgba(10, 10, 10, 0.055) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(10, 10, 10, 0.055) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+.on-black .graph-paper::before {
+  background-image: linear-gradient(
+      to right,
+      rgba(247, 245, 242, 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(247, 245, 242, 0.05) 1px, transparent 1px);
+}
+
 /* Hero mid-layer geometry. These live here rather than as inline styles so the
    slab can move at the breakpoint: on a phone it has to clear the buttons, or a
    red CTA ends up sitting on a red field. */
 .hero-slab,
 .hero-strip {
   position: absolute;
+}
+
+/* The slab is a big flat area, and a shallow tear at that size reads as a plain
+   rectangle. This bites deeper and unevenly so the edge is visible from across
+   the room. */
+.hero-slab {
+  clip-path: polygon(
+    0% 7%, 9% 2%, 21% 6%, 33% 1%, 44% 5%, 57% 0%, 68% 6%, 79% 2%, 90% 7%,
+    100% 3%, 98% 22%, 100% 41%, 97% 58%, 100% 77%, 97% 96%, 86% 92%, 74% 99%,
+    62% 93%, 49% 100%, 37% 94%, 25% 99%, 13% 93%, 2% 98%, 4% 76%, 1% 56%,
+    3% 36%, 0% 21%
+  ) !important;
+}
+
+/* Flare. Spatter, dashes and streaks scattered around the slab, the way the
+   AMERICAN DREAM artwork throws marks off its edges. Authored as one repeating
+   SVG rather than a dozen elements. */
+.hero-flare {
+  position: absolute;
+  inset: -4% -2%;
+  pointer-events: none;
+  opacity: 0.9;
 }
 
 /* On a phone the hero is taller than the viewport, so a percentage height would
