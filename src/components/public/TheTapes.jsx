@@ -9,6 +9,7 @@ import RockHorns from '@/components/shared/RockHorns';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TornScrap, { tiltFor } from '@/components/shared/TornScrap';
+import useIsMobile from '@/components/shared/useIsMobile';
 import { limits } from '@/config/site.config';
 
 /**
@@ -224,6 +225,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
 
   const [page, setPage] = useState(0);
   const sectionRef = useRef(null);
+  const isMobile = useIsMobile();
 
   /* Paging changes the section's height — page two of seven holds one card where
      page one held six — and the collapse drags the viewport somewhere else
@@ -252,7 +254,12 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
   const pageSize = limits.tapesPageSize;
   const pages = Math.max(1, Math.ceil(all.length / pageSize));
   const current = Math.min(page, pages - 1);
-  const visible = all.slice(current * pageSize, current * pageSize + pageSize);
+
+  // One rail holding everything on a phone; six per page on the grid.
+  const visible = isMobile
+    ? all
+    : all.slice(current * pageSize, current * pageSize + pageSize);
+  const showPager = !isMobile && pages > 1;
 
   return (
     <section
@@ -297,7 +304,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
                 page would otherwise shrink the section to nothing. */}
             <div
               className={`grid grid-cols-2 gap-6 md:grid-cols-3 lg:gap-8 mobile-rail ${
-                pages > 1 ? 'paged-min' : ''
+                showPager ? 'paged-min' : ''
               }`}
               style={{ alignContent: 'start' }}
             >
@@ -310,7 +317,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
               )}
             </div>
 
-            {pages > 1 ? (
+            {showPager ? (
               <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
                 <button
                   type="button"

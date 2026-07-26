@@ -7,6 +7,7 @@ import DoodleField from '@/components/shared/DoodleField';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TributeScrap from '@/components/public/TributeScrap';
+import useIsMobile from '@/components/shared/useIsMobile';
 import { limits } from '@/config/site.config';
 
 /**
@@ -137,6 +138,7 @@ export default function TheWall({ items = [] }) {
   const [page, setPage] = useState(0);
   const [reading, setReading] = useState(null);
   const sectionRef = useRef(null);
+  const isMobile = useIsMobile();
 
   /* Re-anchor to the top of the section whenever the page changes.
      This has to happen *after* React has re-rendered, not in the click handler.
@@ -210,7 +212,15 @@ export default function TheWall({ items = [] }) {
   const pageSize = limits.wallPageSize;
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const current = Math.min(page, pages - 1);
-  const visible = filtered.slice(current * pageSize, current * pageSize + pageSize);
+
+  /* On a phone the whole set lives in one horizontal rail and there is nothing to
+     page — swiping is the navigation. Paging only exists on the grid, where six
+     rows of scraps is the difference between a section and a mile of page. */
+  const visible = isMobile
+    ? filtered
+    : filtered.slice(current * pageSize, current * pageSize + pageSize);
+  const indexOffset = isMobile ? 0 : current * pageSize;
+  const showPager = !isMobile && pages > 1;
 
   return (
     <section
@@ -260,14 +270,14 @@ export default function TheWall({ items = [] }) {
             </p>
           </div>
         ) : (
-          <div className={`wall-masonry mobile-rail ${pages > 1 ? 'paged-min' : ''}`}>
+          <div className={`wall-masonry mobile-rail ${showPager ? 'paged-min' : ''}`}>
             {visible.map((item, i) => (
               <div className="wall-item" key={item.id}>
                 <TributeScrap
                   item={item}
                   index={i}
                   animate={current > 0}
-                  onOpen={() => setReading(current * pageSize + i)}
+                  onOpen={() => setReading(indexOffset + i)}
                 />
               </div>
             ))}
@@ -276,12 +286,13 @@ export default function TheWall({ items = [] }) {
 
         {filtered.length > 1 ? (
           <p className="mt-8 text-center" style={{ fontSize: '1.05rem' }}>
-            Tap any story to read the whole thing, then use the arrows to go
-            through the rest.
+            {isMobile
+              ? 'Swipe sideways through them. Tap any one to read the whole thing.'
+              : 'Tap any story to read the whole thing, then use the arrows to go through the rest.'}
           </p>
         ) : null}
 
-        {pages > 1 ? (
+        {showPager ? (
           <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
