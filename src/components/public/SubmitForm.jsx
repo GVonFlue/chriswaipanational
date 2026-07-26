@@ -271,7 +271,7 @@ export default function SubmitForm({ demo = false }) {
               <RansomText
                 text={
                   state === 'held'
-                    ? 'Got it. Ashley is taking a look.'
+                    ? 'Got it. Your post will be published soon.'
                     : "It's on the wall. Thank you."
                 }
               />

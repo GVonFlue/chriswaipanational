@@ -60,7 +60,8 @@ export const themes = [
 ];
 
 export const limits = {
-  wallPageSize: 12,
+  wallPageSize: 6,
+  tapesPageSize: 6,
   messageMin: 20,
   messageMax: 2000,
   /**

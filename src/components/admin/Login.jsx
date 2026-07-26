@@ -14,6 +14,9 @@ import TapeLabel from '@/components/shared/TapeLabel';
 export default function Login({ demo, onSubmit, error, busy }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // Typing a long generated password blind, on a phone, is how people end up
+  // convinced their account is broken.
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <main className="admin-shell flex items-center justify-center px-5 py-20">
@@ -48,12 +51,23 @@ export default function Login({ demo, onSubmit, error, busy }) {
           </div>
 
           <div className="mb-6">
-            <label className="field-label" htmlFor="a-pass">
-              Password
-            </label>
+            <div className="flex items-baseline justify-between gap-3">
+              <label className="field-label" htmlFor="a-pass">
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="border-0 bg-transparent p-0 underline"
+                style={{ cursor: 'pointer', fontSize: '0.95rem', color: 'var(--punk-ink)' }}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
             <input
               id="a-pass"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               className="field"
               autoComplete="current-password"
               value={password}

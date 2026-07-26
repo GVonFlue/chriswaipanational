@@ -164,7 +164,10 @@ export default function Countdown({ targetIso }) {
           </p>
         ) : (
           <>
-            <div className="mb-5 flex items-center justify-center gap-3">
+            <div className="mb-6 text-center">
+              <p className="m-0 mb-4" style={{ fontSize: 'clamp(1.4rem, 4.6vw, 2.4rem)' }}>
+                <RansomText text="Happy birthday, Chris" lineTilt={-1.4} />
+              </p>
               <TapeLabel>Counting down</TapeLabel>
             </div>
             <div

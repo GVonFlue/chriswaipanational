@@ -133,8 +133,7 @@ function sortForWall(a, b) {
 
 export default function TheWall({ items = [] }) {
   const theme = useThemeFilter();
-  const [shown, setShown] = useState(limits.wallPageSize);
-  const [everLoaded, setEverLoaded] = useState(false);
+  const [page, setPage] = useState(0);
   const [reading, setReading] = useState(null);
 
   const filtered = useMemo(() => {
@@ -148,7 +147,7 @@ export default function TheWall({ items = [] }) {
   // A new filter resets the page size, otherwise a narrow filter would appear
   // to have loaded pages that do not exist.
   useEffect(() => {
-    setShown(limits.wallPageSize);
+    setPage(0);
     setReading(null);
   }, [theme]);
 
@@ -184,8 +183,13 @@ export default function TheWall({ items = [] }) {
     [filtered.length]
   );
 
-  const visible = filtered.slice(0, shown);
-  const more = filtered.length - visible.length;
+  /* Six at a time, paged rather than accumulated. A hundred stories on one page
+     is a mile of scrolling nobody finishes; six is a section you can take in.
+     The reader still walks all of them, so nothing is buried. */
+  const pageSize = limits.wallPageSize;
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const current = Math.min(page, pages - 1);
+  const visible = filtered.slice(current * pageSize, current * pageSize + pageSize);
 
   return (
     <section
@@ -237,8 +241,8 @@ export default function TheWall({ items = [] }) {
                 <TributeScrap
                   item={item}
                   index={i}
-                  animate={everLoaded && i >= limits.wallPageSize}
-                  onOpen={() => setReading(i)}
+                  animate={current > 0}
+                  onOpen={() => setReading(current * pageSize + i)}
                 />
               </div>
             ))}
@@ -252,17 +256,26 @@ export default function TheWall({ items = [] }) {
           </p>
         ) : null}
 
-        {more > 0 ? (
-          <div className="mt-12 flex justify-center">
+        {pages > 1 ? (
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              className="btn btn--paper"
+              onClick={() => setPage((n) => Math.max(0, n - 1))}
+              disabled={current === 0}
+            >
+              Previous
+            </button>
+            <p className="t-heavy-flat m-0" style={{ fontSize: '1.0625rem' }} aria-live="polite">
+              {current + 1} of {pages}
+            </p>
             <button
               type="button"
               className="btn btn--primary"
-              onClick={() => {
-                setEverLoaded(true);
-                setShown((s) => s + limits.wallPageSize);
-              }}
+              onClick={() => setPage((n) => Math.min(pages - 1, n + 1))}
+              disabled={current === pages - 1}
             >
-              Load more ({more} left)
+              Next
             </button>
           </div>
         ) : null}

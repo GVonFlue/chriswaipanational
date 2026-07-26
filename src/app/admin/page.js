@@ -336,8 +336,11 @@ export default function AdminPage() {
             </h1>
             {!live ? <TapeLabel size="sm">Demo data</TapeLabel> : null}
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <span style={{ fontSize: '0.95rem' }}>{session.user?.email}</span>
+            <a className="btn btn--paper" href="/">
+              View the site
+            </a>
             <button type="button" className="btn btn--paper" onClick={signOut}>
               Sign out
             </button>

@@ -205,7 +205,7 @@ export default function Hero({ headline, subline, hasPortrait = false }) {
         {/* Front layer: the portrait, fastest. */}
         <div
           className="parallax justify-self-center md:justify-self-end"
-          style={{ '--par-y': `${offsets.portrait}px`, width: 'min(320px, 78vw)' }}
+          style={{ '--par-y': `${offsets.portrait}px`, width: 'min(384px, 86vw)' }}
         >
           {hasPortrait ? (
             <img

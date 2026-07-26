@@ -8,6 +8,7 @@ import RockHorns from '@/components/shared/RockHorns';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TornScrap, { tiltFor } from '@/components/shared/TornScrap';
+import { limits } from '@/config/site.config';
 
 /**
  * THE TAPES. Photos and videos.
@@ -220,9 +221,18 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const [page, setPage] = useState(0);
+
   const photos = items.filter((i) => i.type === 'photo');
   const videos = items.filter((i) => i.type === 'video_link' && i.video_url);
-  const empty = photos.length === 0 && videos.length === 0;
+  const all = [...photos, ...videos];
+  const empty = all.length === 0;
+
+  // Six prints at a time, same as the wall, so this section stays a section.
+  const pageSize = limits.tapesPageSize;
+  const pages = Math.max(1, Math.ceil(all.length / pageSize));
+  const current = Math.min(page, pages - 1);
+  const visible = all.slice(current * pageSize, current * pageSize + pageSize);
 
   return (
     <section
@@ -259,14 +269,45 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
             </TornScrap>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4 lg:gap-8">
-            {photos.map((item) => (
-              <Print key={item.id} item={item} onOpen={setOpen} />
-            ))}
-            {videos.map((item) => (
-              <VideoCard key={item.id} item={item} />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:gap-8">
+              {visible.map((item) =>
+                item.type === 'photo' ? (
+                  <Print key={item.id} item={item} onOpen={setOpen} />
+                ) : (
+                  <VideoCard key={item.id} item={item} />
+                )
+              )}
+            </div>
+
+            {pages > 1 ? (
+              <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => setPage((n) => Math.max(0, n - 1))}
+                  disabled={current === 0}
+                >
+                  Previous
+                </button>
+                <p
+                  className="t-heavy-flat m-0"
+                  style={{ color: 'var(--punk-paper)', fontSize: '1.0625rem' }}
+                  aria-live="polite"
+                >
+                  {current + 1} of {pages}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() => setPage((n) => Math.min(pages - 1, n + 1))}
+                  disabled={current === pages - 1}
+                >
+                  Next
+                </button>
+              </div>
+            ) : null}
+          </>
         )}
       </div>
 

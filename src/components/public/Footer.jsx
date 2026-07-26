@@ -1,3 +1,5 @@
+import RansomText from '@/components/shared/RansomText';
+import RockHorns from '@/components/shared/RockHorns';
 import { site } from '@/config/site.config';
 
 /**
@@ -14,11 +16,15 @@ export default function Footer() {
       style={{ background: 'var(--punk-black)' }}
     >
       <div className="mx-auto flex max-w-4xl flex-col items-start gap-7">
-        <img
-          src="/brand/logo-white.png"
-          alt="Chris Waipa"
-          style={{ width: 'min(260px, 62vw)', height: 'auto' }}
-        />
+        {/* Set live rather than pulled in as the placeholder wordmark PNG, so
+            his name carries the same lettering as the rest of the page and the
+            mark is the real one. */}
+        <div className="flex flex-wrap items-center gap-4">
+          <RockHorns size={56} color="var(--punk-red)" />
+          <p className="m-0" style={{ fontSize: 'clamp(1.4rem, 4vw, 2rem)' }}>
+            <RansomText text="Chris Waipa" lineTilt={-1.6} />
+          </p>
+        </div>
 
         <p
           className="m-0"
