@@ -140,7 +140,7 @@ string does not appear anywhere in `.next/static` after a production build.
 | `TheTapes.jsx` | Photo prints with a lightbox, YouTube and Vimeo cards, other links as torn cards, and the empty state |
 | `TheBSides.jsx` | The five theme tape labels with counts from the model's tagging; clicking one filters the wall |
 | `SubmitForm.jsx` | The form, the honeypot, client validation, the direct-to-storage upload, and both success states |
-| `SongPlayer.jsx` | The background music and the fixed sound button. Tries to autoplay unmuted; if the browser refuses — which it will on most phones — it starts on the visitor's first tap, click, key or scroll instead of silently failing. The button is on screen from first paint, follows the whole scroll, and a mute choice is remembered for the tab. Never mounted on `/admin` |
+| `SongPlayer.jsx` | The background music and the fixed sound button. Nothing plays on load: the track starts on the visitor's **first scroll**. Built on `wheel` / `touchmove` / the scrolling keys, because `ScrollReset`'s own `scrollTo` calls emit real `scroll` events and would otherwise start the music during page setup; a thresholded `scroll` listener, gated until after the reset window, catches scrollbar drags and momentum. A scroll does not grant user activation, so if the browser refuses playback the player stays armed and starts on the next tap or keypress instead of failing silently. The button is on screen from first paint, follows the whole scroll, and a mute choice is remembered for the tab. Never mounted on `/admin` |
 | `Footer.jsx` | Logo, the verbatim compliance line, and the ProyTech credit |
 
 ### Shared components — `src/components/shared/`

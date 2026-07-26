@@ -3,41 +3,84 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Background music, self hosted.
+ * Background music, self hosted, started by the visitor's first scroll.
  *
  * The track is a file in the repo (public/audio/…) and its path arrives as a
- * prop from site.config.js, so swapping the song is a one line config edit and
- * a file drop. Nothing about the audio is hardcoded in here.
+ * prop from site.config.js, so swapping the song is a one line config edit and a
+ * file drop. Nothing about the audio is hardcoded in here.
  *
- * The hard part is not playing the file, it is that no browser will let a page
- * start making noise on its own any more. Chrome, Safari and Firefox all reject
- * play() on a page the visitor has not interacted with, and Safari on iOS is
- * strictest of all. A component that just calls play() and assumes it worked
- * looks fine on a desktop that has been visited before and is silent for
- * everyone else, which is the worst possible outcome because it is invisible
- * during testing.
+ * ---------------------------------------------------------------------------
+ * Why this is not four lines of code
+ * ---------------------------------------------------------------------------
  *
- * So this does three things in order:
+ * The brief is "start on the first interaction, and make that interaction a
+ * scroll". Three things get in the way, and skipping any one of them produces a
+ * player that works on the machine it was written on and fails in the wild.
  *
- *   1. Tries to play unmuted, straight away. On a browser that allows it, which
- *      includes most desktop Chrome profiles that have played media before, the
- *      music starts the moment the page opens, which is what was asked for.
- *   2. If that is refused, it does NOT silently give up. It arms a one shot
- *      listener on the first real gesture anywhere on the page — a tap, a
- *      click, a key, a scroll — and starts the track then. In practice that is
- *      the first flick of a thumb, so it feels like it started on open.
- *   3. Either way the control below is visible from the first paint, so anyone
- *      who does not want it can kill it before it ever reaches step 2.
+ * 1. A scroll is not a click.
  *
- * The control is fixed, so it is in the hero on load and stays reachable for
- * the whole scroll. WCAG 1.4.2 wants a way to stop audio that plays for more
- * than three seconds; that button is it.
+ *    Browsers only allow unmuted playback after what the HTML spec calls user
+ *    activation, and the list of events that grant it is short: mousedown,
+ *    pointerdown, pointerup, touchend, keydown, click. `scroll`, `wheel` and
+ *    `touchmove` are NOT on it. So a scroll can ask for playback, and on desktop
+ *    Chrome it usually gets it — a wheel tick is treated as activation there and
+ *    a profile that has played media before is trusted anyway — but iOS Safari
+ *    will refuse, every time, no matter how far you scroll.
  *
- * A visitor's choice is remembered for the tab, so muting once and then
- * reloading, or coming back from the admin page, does not start the music again.
+ *    So the scroll is the trigger, as asked. If the browser refuses it, the
+ *    component does not give up and does not lie: it stays armed and starts on
+ *    the next real activation instead, which on a phone is the first tap on
+ *    anything. Either way the button below is visible from the first paint and
+ *    starts it on demand.
+ *
+ * 2. `scroll` fires when nothing has been scrolled.
+ *
+ *    ScrollReset calls window.scrollTo three times on mount to force every load
+ *    back to the hero. Those are programmatic, but they emit ordinary untrusted
+ *    `scroll` events, so a plain scroll listener would fire during page setup and
+ *    the music would start before the visitor has done a thing — the exact
+ *    behaviour this was meant to replace.
+ *
+ *    Hence the trigger is built on `wheel`, `touchmove` and the scrolling keys:
+ *    real input events that scrollTo cannot manufacture. `scroll` itself is
+ *    listened for too, because scrollbar dragging and mobile momentum can move
+ *    the page without any of those, but it only counts once the reset window has
+ *    closed and only if the page has actually travelled past a threshold.
+ *
+ * 3. Someone who muted it does not want it back.
+ *
+ *    The choice is remembered for the tab, so muting and then reloading — or
+ *    coming back from /admin — stays silent, and the file is never fetched.
+ *
+ * WCAG 1.4.2 wants a way to stop audio that runs longer than three seconds. The
+ * fixed button is it, and it is reachable for the whole scroll.
  */
 
 const STORE_KEY = 'cwn:muted';
+
+// Long enough to cover ScrollReset's three passes (immediate, next frame,
+// +120ms) and any late layout shift from images landing.
+const RESET_WINDOW_MS = 900;
+
+// A real scroll, not a one pixel twitch from a focus ring or an address bar
+// collapsing on a phone.
+const SCROLL_THRESHOLD_PX = 20;
+
+// Keys that scroll the page. Anything else is left to the activation pass.
+const SCROLL_KEYS = new Set([
+  'ArrowDown',
+  'ArrowUp',
+  'PageDown',
+  'PageUp',
+  'Home',
+  'End',
+  ' ',
+  'Spacebar',
+]);
+
+// Events that actually grant user activation, per the HTML spec. Used only as
+// the fallback for when a scroll asked for playback and was refused.
+const ACTIVATION_EVENTS = ['pointerdown', 'touchend', 'keydown', 'click'];
 
 function readStoredMute() {
   try {
@@ -58,24 +101,21 @@ function writeStoredMute(muted) {
 
 export default function SongPlayer({ src, title, credit, volume = 0.55 }) {
   const audioRef = useRef(null);
-  const armedRef = useRef(false);
 
-  // null until we have measured the browser's actual behaviour, so the first
-  // paint does not claim the music is playing when it may not be.
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  // True once a scroll has asked for playback and the browser has said no. Only
+  // then does the button start drawing attention to itself.
+  const [refused, setRefused] = useState(false);
 
-  /** Ask the element to play and report honestly whether it worked. */
+  /** Ask the element to play, and report honestly whether it worked. */
   const attempt = useCallback(async () => {
     const el = audioRef.current;
     if (!el) return false;
     try {
       await el.play();
-      setBlocked(false);
       return true;
     } catch {
-      setBlocked(true);
       return false;
     }
   }, []);
@@ -89,35 +129,106 @@ export default function SongPlayer({ src, title, credit, volume = 0.55 }) {
     el.muted = startMuted;
     setMuted(startMuted);
 
-    // Someone who muted earlier in this tab gets silence and no autoplay
-    // attempt at all.
-    if (startMuted) {
-      setBlocked(false);
-      return undefined;
-    }
+    // Muted earlier in this tab: no listeners, no playback, no download.
+    if (startMuted) return undefined;
 
-    let cancelled = false;
+    const mountedAt =
+      typeof performance !== 'undefined' && performance.now
+        ? performance.now()
+        : 0;
+    const startY = window.scrollY || 0;
 
-    (async () => {
-      const ok = await attempt();
-      if (cancelled || ok) return;
+    let done = false;
+    let scrollDetached = false;
+    let activationDetached = false;
 
-      // Autoplay refused. Wait for the first gesture and go then.
-      armedRef.current = true;
-      const kick = async () => {
-        if (!armedRef.current) return;
-        armedRef.current = false;
-        detach();
-        await attempt();
-      };
-      const events = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
-      const detach = () => {
-        events.forEach((e) => window.removeEventListener(e, kick));
-      };
-      events.forEach((e) =>
-        window.addEventListener(e, kick, { once: true, passive: true })
+    const now = () =>
+      typeof performance !== 'undefined' && performance.now
+        ? performance.now()
+        : mountedAt + RESET_WINDOW_MS + 1;
+
+    // -- pass two: a real activation, for browsers that refused the scroll ----
+
+    const onActivation = async (e) => {
+      if (done) return;
+
+      // Ignore the button's own click. It bubbles to window, and pointerdown
+      // arrives before click, so without this guard the listener would start
+      // playback first and the button's handler would then see a playing
+      // element and mute it — the one control that must start the music would
+      // instead start it silently.
+      if (e && e.target && typeof e.target.closest === 'function'
+          && e.target.closest('.song-toggle')) {
+        return;
+      }
+
+      if (await attempt()) {
+        done = true;
+        detachActivation();
+      }
+    };
+
+    const detachActivation = () => {
+      if (activationDetached) return;
+      activationDetached = true;
+      ACTIVATION_EVENTS.forEach((e) =>
+        window.removeEventListener(e, onActivation)
       );
-    })();
+    };
+
+    const armActivation = () => {
+      if (activationDetached || done) return;
+      ACTIVATION_EVENTS.forEach((e) =>
+        window.addEventListener(e, onActivation, { passive: true })
+      );
+    };
+
+    // -- pass one: the scroll ------------------------------------------------
+
+    const onScrolled = async () => {
+      if (done) return;
+      done = true;
+      detachScroll();
+
+      if (await attempt()) return;
+
+      // The scroll was not enough for this browser. Say so on the button and
+      // wait for a tap or a key instead of pretending it played.
+      done = false;
+      setRefused(true);
+      armActivation();
+    };
+
+    const detachScroll = () => {
+      if (scrollDetached) return;
+      scrollDetached = true;
+      window.removeEventListener('wheel', onWheelOrTouch);
+      window.removeEventListener('touchmove', onWheelOrTouch);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScrollEvent);
+    };
+
+    // wheel and touchmove cannot be synthesised by scrollTo, so these need no
+    // guard beyond "has it happened".
+    const onWheelOrTouch = () => onScrolled();
+
+    const onKey = (e) => {
+      if (SCROLL_KEYS.has(e.key)) onScrolled();
+    };
+
+    // The catch-all: scrollbar drags and momentum, which produce neither a
+    // wheel nor a touchmove. Gated so ScrollReset's own scrollTo calls, and any
+    // image-driven layout shift, cannot count as a person scrolling.
+    const onScrollEvent = () => {
+      if (now() - mountedAt < RESET_WINDOW_MS) return;
+      if (Math.abs((window.scrollY || 0) - startY) < SCROLL_THRESHOLD_PX) return;
+      onScrolled();
+    };
+
+    window.addEventListener('wheel', onWheelOrTouch, { passive: true });
+    window.addEventListener('touchmove', onWheelOrTouch, { passive: true });
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScrollEvent, { passive: true });
 
     const onPlay = () => setPlaying(true);
     const onPause = () => setPlaying(false);
@@ -125,8 +236,9 @@ export default function SongPlayer({ src, title, credit, volume = 0.55 }) {
     el.addEventListener('pause', onPause);
 
     return () => {
-      cancelled = true;
-      armedRef.current = false;
+      done = true;
+      detachScroll();
+      detachActivation();
       el.removeEventListener('play', onPlay);
       el.removeEventListener('pause', onPause);
     };
@@ -136,12 +248,12 @@ export default function SongPlayer({ src, title, credit, volume = 0.55 }) {
     const el = audioRef.current;
     if (!el) return;
 
-    // If autoplay never got off the ground, this click is the gesture that
-    // starts it. Same button, two jobs, and the label says which one it is.
-    if (!playing || el.paused) {
+    // Not started yet, so this click is both the activation and the request.
+    if (el.paused) {
       el.muted = false;
       setMuted(false);
       writeStoredMute(false);
+      setRefused(false);
       await attempt();
       return;
     }
@@ -150,7 +262,7 @@ export default function SongPlayer({ src, title, credit, volume = 0.55 }) {
     el.muted = next;
     setMuted(next);
     writeStoredMute(next);
-  }, [attempt, playing]);
+  }, [attempt]);
 
   if (!src) return null;
 
@@ -163,11 +275,11 @@ export default function SongPlayer({ src, title, credit, volume = 0.55 }) {
 
   return (
     <>
-      {/* preload="none" on purpose. The track is ~1.8MB, and calling play()
-          starts the fetch on its own, so nothing is downloaded for a visitor
-          who muted it earlier in the tab or who never touches the page. The
-          cost is a fraction of a second before the first note, which is a
-          better trade on a phone than 1.8MB of someone's data plan.
+      {/* preload="none" on purpose. The track is ~1.8MB and play() starts the
+          fetch on its own, so nothing is downloaded for a visitor who muted it
+          earlier in the tab or who never scrolls. The cost is a fraction of a
+          second before the first note, which is a better trade on a phone than
+          1.8MB of someone's data plan.
 
           eslint-disable-next-line jsx-a11y/media-has-caption -- instrumental
           background music; there is nothing spoken to caption. */}
@@ -176,7 +288,7 @@ export default function SongPlayer({ src, title, credit, volume = 0.55 }) {
       <button
         type="button"
         onClick={toggle}
-        className={`song-toggle${isOff ? ' is-off' : ''}${blocked && !playing ? ' is-nudge' : ''}`}
+        className={`song-toggle${isOff ? ' is-off' : ''}${refused && !playing ? ' is-nudge' : ''}`}
         aria-pressed={playing && !muted}
         aria-label={label}
         title={label}
