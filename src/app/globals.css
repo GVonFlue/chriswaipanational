@@ -1159,6 +1159,58 @@ svg {
   color: var(--punk-paper);
 }
 
+/* The song. Bottom left, because the demo badge sits bottom right and the admin
+   link is top right. */
+.song-toggle {
+  position: fixed;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 96;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 0;
+  background: var(--punk-red);
+  color: var(--punk-paper);
+  font-family: var(--font-heavy);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.45rem 0.9rem;
+  cursor: inherit;
+  box-shadow: 0 4px 14px rgba(10, 10, 10, 0.35);
+  clip-path: polygon(
+    1% 9%, 8% 2%, 22% 7%, 38% 1%, 54% 7%, 70% 2%, 86% 8%, 99% 3%, 98% 28%,
+    99% 54%, 97% 78%, 99% 96%, 84% 92%, 66% 98%, 48% 93%, 30% 99%, 14% 94%,
+    2% 98%, 3% 72%, 1% 48%, 3% 26%
+  );
+}
+
+.song-toggle:hover {
+  background: var(--punk-red-dk);
+}
+
+.song-toggle__label {
+  white-space: nowrap;
+}
+
+.song-card {
+  position: fixed;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 96;
+  width: min(340px, 88vw);
+  padding: 0.7rem 0.7rem 0.9rem;
+  box-shadow: 0 8px 26px rgba(10, 10, 10, 0.45);
+}
+
+@media (max-width: 480px) {
+  .song-toggle__label {
+    display: none;
+  }
+}
+
 .demo-badge {
   position: fixed;
   right: 0.75rem;

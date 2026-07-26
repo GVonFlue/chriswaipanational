@@ -74,6 +74,25 @@ export const postTypes = [
     prompt: 'A lesson that stuck.' },
 ];
 
+/**
+ * The song. Embedded through YouTube's player, which means the rights are
+ * already cleared on their end — we are not hosting or distributing audio, and
+ * no sync or master licence is needed on our side.
+ *
+ * VERIFY THIS LINK before launch. It should be the upload on the band's own
+ * official channel, not a fan re-upload: official uploads do not get pulled, and
+ * a dead embed on the page is worse than no music. Open the video on YouTube,
+ * hit Share, and paste what it gives you here.
+ *
+ * Never self-host an MP3 of this. That needs two separate licences and it is his
+ * name on the domain.
+ */
+export const song = {
+  title: 'Dammit',
+  artist: 'blink-182',
+  url: 'https://www.youtube.com/watch?v=A5nIG6WeQi4',
+};
+
 export const themes = [
   { key: 'leadership', label: 'Leadership' },
   { key: 'service', label: 'Service' },

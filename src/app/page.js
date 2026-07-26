@@ -5,6 +5,7 @@ import About from '@/components/public/About';
 import Countdown from '@/components/public/Countdown';
 import Footer from '@/components/public/Footer';
 import Hero from '@/components/public/Hero';
+import SongPlayer from '@/components/public/SongPlayer';
 import SubmitForm from '@/components/public/SubmitForm';
 import TheBSides from '@/components/public/TheBSides';
 import TheTapes from '@/components/public/TheTapes';
@@ -59,6 +60,8 @@ export default async function Page() {
     <>
       {demo ? <DemoBadge /> : null}
       <AdminLink />
+      {/* Public page only. A moderator reading submissions does not need this. */}
+      <SongPlayer />
 
       <main>
         <Hero
