@@ -46,6 +46,7 @@ export const demoSettings = {
 export const demoSubmissions = [
   {
     id: 'demo-01',
+    post_type: 'story',
     created_at: '2026-07-01T09:14:00-05:00',
     published_at: '2026-07-01T09:16:00-05:00',
     name: 'Dana Kirkendall',
@@ -61,6 +62,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-02',
+    post_type: 'gratitude',
     created_at: '2026-07-01T16:40:00-05:00',
     published_at: '2026-07-01T16:43:00-05:00',
     name: 'Marcus Oyelaran',
@@ -77,6 +79,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-03',
+    post_type: 'memory',
     created_at: '2026-07-02T11:05:00-05:00',
     published_at: '2026-07-02T11:09:00-05:00',
     name: 'Renata Villalobos',
@@ -92,6 +95,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-04',
+    post_type: 'lesson',
     created_at: '2026-07-03T08:22:00-05:00',
     published_at: '2026-07-03T08:24:00-05:00',
     name: 'Tyler Brantmeyer',
@@ -107,6 +111,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-05',
+    post_type: 'gratitude',
     created_at: '2026-07-04T19:31:00-05:00',
     published_at: '2026-07-04T19:33:00-05:00',
     name: 'Angela Prewitt',
@@ -122,6 +127,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-06',
+    post_type: 'story',
     created_at: '2026-07-05T13:12:00-05:00',
     published_at: '2026-07-05T13:15:00-05:00',
     name: 'Desmond Fry',
@@ -137,6 +143,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-07',
+    post_type: 'gratitude',
     created_at: '2026-07-06T07:48:00-05:00',
     published_at: '2026-07-06T07:52:00-05:00',
     name: 'Priya Raghunathan',
@@ -152,6 +159,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-08',
+    post_type: 'wish',
     created_at: '2026-07-07T21:03:00-05:00',
     published_at: '2026-07-07T21:05:00-05:00',
     name: 'Kenny Stroud',
@@ -167,6 +175,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-09',
+    post_type: 'memory',
     created_at: '2026-07-09T10:27:00-05:00',
     published_at: '2026-07-09T10:31:00-05:00',
     name: 'Loretta Adeyemi',
@@ -183,6 +192,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-10',
+    post_type: 'story',
     created_at: '2026-07-11T15:56:00-05:00',
     published_at: '2026-07-11T15:58:00-05:00',
     name: 'Grant Nishimura',
@@ -198,6 +208,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-11',
+    post_type: 'memory',
     created_at: '2026-07-14T12:09:00-05:00',
     published_at: '2026-07-14T12:12:00-05:00',
     name: 'Sherri Vandenberg',
@@ -213,6 +224,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-12',
+    post_type: 'lesson',
     created_at: '2026-07-17T18:44:00-05:00',
     published_at: '2026-07-17T18:47:00-05:00',
     name: 'Omar Haddadi',
@@ -228,6 +240,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-13',
+    post_type: 'gratitude',
     created_at: '2026-07-20T09:02:00-05:00',
     published_at: '2026-07-20T09:04:00-05:00',
     name: 'Beth Kowalczyk',
@@ -243,6 +256,7 @@ export const demoSubmissions = [
   },
   {
     id: 'demo-14',
+    post_type: 'lesson',
     created_at: '2026-07-22T20:15:00-05:00',
     published_at: '2026-07-22T20:19:00-05:00',
     name: 'Jared Poffenbarger',

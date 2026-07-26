@@ -41,6 +41,23 @@ create table if not exists submissions (
   admin_note   text
 );
 
+
+-- Post type. What the contributor says they are writing: a birthday wish, a
+-- story, a favourite memory, a note of gratitude, or a lesson he taught them.
+-- Existing rows become 'story', which is the safest default for free text.
+alter table submissions
+  add column if not exists post_type text not null default 'story';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'submissions_post_type_check'
+  ) then
+    alter table submissions add constraint submissions_post_type_check
+      check (post_type in ('wish','story','memory','gratitude','lesson'));
+  end if;
+end $$;
+
 create index if not exists submissions_status_idx
   on submissions (status, pinned desc, created_at desc);
 

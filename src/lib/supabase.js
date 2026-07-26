@@ -92,7 +92,7 @@ export async function loadPublished() {
   const { data, error } = await sb
     .from('submissions')
     .select(
-      'id, created_at, published_at, name, relationship, type, message, media_path, video_url, ai_themes, pinned, status'
+      'id, created_at, published_at, name, relationship, type, post_type, message, media_path, video_url, ai_themes, pinned, status'
     )
     // Email is deliberately not selected. It is never needed on the public page,
     // and the surest way not to leak it is not to fetch it.

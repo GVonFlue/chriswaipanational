@@ -51,6 +51,29 @@ export const copy = {
     'If you have a story about him, this is the place to put it. Scroll down and write it the way you would say it to his face.',
 };
 
+/**
+ * What a contributor is writing. Straight from the client's scope, which asks
+ * for birthday wishes, stories, favourite memories, notes of gratitude and
+ * lessons learned.
+ *
+ * This is different from `themes` below and the two should not be confused.
+ * The post type is chosen by the person writing; the theme is inferred by the
+ * moderation model from what they actually said. One is a declaration, the
+ * other is an observation.
+ */
+export const postTypes = [
+  { key: 'wish', label: 'Birthday wish', short: 'Wishes',
+    prompt: 'Say happy birthday your way.' },
+  { key: 'story', label: 'A story', short: 'Stories',
+    prompt: 'Something that actually happened.' },
+  { key: 'memory', label: 'A favourite memory', short: 'Memories',
+    prompt: 'The one you always come back to.' },
+  { key: 'gratitude', label: 'A note of gratitude', short: 'Gratitude',
+    prompt: 'Something he did that mattered.' },
+  { key: 'lesson', label: 'Something he taught me', short: 'Lessons',
+    prompt: 'A lesson that stuck.' },
+];
+
 export const themes = [
   { key: 'leadership', label: 'Leadership' },
   { key: 'service', label: 'Service' },

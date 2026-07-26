@@ -1,4 +1,5 @@
 import CustomCursor from '@/components/shared/CustomCursor';
+import ScrollReset from '@/components/shared/ScrollReset';
 import { loadSettings } from '@/lib/supabase';
 import { site } from '@/config/site.config';
 
@@ -79,6 +80,7 @@ export default function RootLayout({ children }) {
         <a className="skip-link" href="#the-wall">
           Skip to the wall
         </a>
+        <ScrollReset />
         <CustomCursor />
         {children}
       </body>

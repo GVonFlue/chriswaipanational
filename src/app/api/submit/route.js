@@ -1,4 +1,4 @@
-import { limits, site } from '@/config/site.config';
+import { limits, postTypes, site } from '@/config/site.config';
 import { moderateSubmission } from '@/lib/moderate';
 import { buildWebhookPayload, fireWebhook } from '@/lib/notify';
 import { checkRateLimit, hashIp, RATE_LIMIT_MESSAGE } from '@/lib/rateLimit';
@@ -38,6 +38,13 @@ export async function POST(request) {
   const message = String(body?.message || '').trim();
   const videoUrl = String(body?.videoUrl || '').trim().slice(0, 600);
   const mediaKey = String(body?.mediaKey || '').trim();
+
+  // Unknown or missing values fall back to 'story' rather than rejecting the
+  // submission. Somebody's memory of him is not worth losing over a bad enum.
+  const requestedType = String(body?.postType || '').trim();
+  const postType = postTypes.some((t) => t.key === requestedType)
+    ? requestedType
+    : 'story';
 
   /* 2. Validate every field. */
   if (!name) return Response.json({ ok: false, error: 'A name is required.' }, { status: 400 });
@@ -104,6 +111,7 @@ export async function POST(request) {
       email,
       relationship,
       type,
+      post_type: postType,
       message,
       media_path: mediaKey || null,
       video_url: videoUrl || null,

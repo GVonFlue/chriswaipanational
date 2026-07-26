@@ -8,6 +8,7 @@ import Hero from '@/components/public/Hero';
 import SubmitForm from '@/components/public/SubmitForm';
 import TheBSides from '@/components/public/TheBSides';
 import TheTapes from '@/components/public/TheTapes';
+import TheSetList from '@/components/public/TheSetList';
 import TheWall from '@/components/public/TheWall';
 import TopSix from '@/components/public/TopSix';
 import { copy, site } from '@/config/site.config';
@@ -73,6 +74,8 @@ export default async function Page() {
         <TopSix items={tributes} ids={settings?.top_six || []} />
 
         <TheWall items={tributes} />
+
+        <TheSetList items={tributes} />
 
         {/* The Tapes' empty state scrolls to the form. A server component cannot
             hand a client component a function, so it gets the target id. */}

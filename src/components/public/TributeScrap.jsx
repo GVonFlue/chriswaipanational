@@ -3,6 +3,7 @@ import RockHorns from '@/components/shared/RockHorns';
 import StarCluster from '@/components/shared/StarCluster';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TornScrap, { tiltFor } from '@/components/shared/TornScrap';
+import { postTypes } from '@/config/site.config';
 
 /**
  * One tribute, as a torn paper scrap pinned to the doodle field.
@@ -26,6 +27,7 @@ export default function TributeScrap({
   const tone = index % 3 === 1 ? 'red' : 'paper';
   const tilt = tiltFor(item.id);
   const onRed = tone === 'red';
+  const kind = postTypes.find((t) => t.key === item.post_type);
 
   const body = (
     <>
@@ -41,11 +43,18 @@ export default function TributeScrap({
         ) : (
           <span />
         )}
-        <StarCluster
-          seed={item.id}
-          scale={0.62}
-          color={onRed ? 'var(--punk-paper)' : 'var(--punk-red)'}
-        />
+        <span className="flex items-center gap-3">
+          {kind ? (
+            <TapeLabel size="sm" muted={onRed}>
+              {kind.short}
+            </TapeLabel>
+          ) : null}
+          <StarCluster
+            seed={item.id}
+            scale={0.62}
+            color={onRed ? 'var(--punk-paper)' : 'var(--punk-red)'}
+          />
+        </span>
       </div>
 
       {item.media_url ? (

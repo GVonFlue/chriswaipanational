@@ -197,6 +197,13 @@ export default function Hero({ headline, subline, hasPortrait = false }) {
               href="#leave-a-message"
               onClick={scrollTo('leave-a-message')}
             >
+              Share a memory
+            </a>
+            <a
+              className="btn btn--ghost"
+              href="#leave-a-message"
+              onClick={scrollTo('leave-a-message')}
+            >
               Add a photo
             </a>
           </div>

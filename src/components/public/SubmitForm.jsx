@@ -9,7 +9,7 @@ import SectionTitle from '@/components/shared/SectionTitle';
 import StarCluster from '@/components/shared/StarCluster';
 import TapeLabel from '@/components/shared/TapeLabel';
 import TornScrap from '@/components/shared/TornScrap';
-import { limits } from '@/config/site.config';
+import { limits, postTypes } from '@/config/site.config';
 
 /**
  * The submission form. Anchored and always reachable, on a large torn white
@@ -100,6 +100,7 @@ export default function SubmitForm({ demo = false }) {
     name: '',
     email: '',
     relationship: '',
+    postType: '',
     message: '',
     videoUrl: '',
     website: '', // honeypot
@@ -131,6 +132,7 @@ export default function SubmitForm({ demo = false }) {
       next.email = 'That address does not look finished.';
     if (!values.relationship.trim())
       next.relationship = 'Even a few words is plenty.';
+    if (!values.postType) next.postType = 'Pick one so it lands in the right place.';
 
     const msg = values.message.trim();
     if (msg.length < limits.messageMin)
@@ -207,6 +209,7 @@ export default function SubmitForm({ demo = false }) {
           email: values.email.trim(),
           relationship: values.relationship.trim(),
           message: values.message.trim(),
+          postType: values.postType,
           videoUrl: values.videoUrl.trim(),
           mediaKey,
           website: values.website,
@@ -292,6 +295,7 @@ export default function SubmitForm({ demo = false }) {
                     name: '',
                     email: '',
                     relationship: '',
+                    postType: '',
                     message: '',
                     videoUrl: '',
                     website: '',
@@ -370,6 +374,39 @@ export default function SubmitForm({ demo = false }) {
                   </p>
                 ) : null}
               </div>
+
+              <fieldset className="mt-8 border-0 p-0" style={{ margin: 0 }}>
+                <legend className="field-label" style={{ padding: 0 }}>
+                  What are you leaving?
+                </legend>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {postTypes.map((t) => (
+                    <label
+                      key={t.key}
+                      className="posttype"
+                      data-checked={values.postType === t.key ? 'true' : 'false'}
+                    >
+                      <input
+                        type="radio"
+                        name="postType"
+                        value={t.key}
+                        checked={values.postType === t.key}
+                        onChange={set('postType')}
+                        className="sr-only"
+                      />
+                      <span className="posttype__label">{t.label}</span>
+                    </label>
+                  ))}
+                </div>
+                {errors.postType ? (
+                  <p className="field-error">{errors.postType}</p>
+                ) : (
+                  <p className="m-0 mt-2" style={{ fontSize: '0.95rem' }}>
+                    {postTypes.find((t) => t.key === values.postType)?.prompt ||
+                      'It all lands on the wall either way. This just helps people find it.'}
+                  </p>
+                )}
+              </fieldset>
 
               <div className="mt-6">
                 <label className="field-label" htmlFor="f-msg">
