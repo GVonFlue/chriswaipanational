@@ -21,13 +21,22 @@ export async function generateMetadata() {
   const revealed = Boolean(settings?.revealed);
 
   if (!revealed) {
+    /* Before the reveal this must not carry his name — a forwarded link that
+       says "Chris Waipa" in a text message preview is how the surprise dies.
+       But "A page for a friend" reads like a dead link and nobody taps it, and
+       the whole point of sending this around is to collect stories. This names
+       nobody and still tells you what it is. */
     return {
-      title: 'A page for a friend',
-      description: 'A private page. Nothing to see here yet.',
+      title: "50 Years. This One's A Memory.",
+      description:
+        'Fifty years of stories, from the people who were there. Add yours.',
       robots: { index: false, follow: false, nocache: true },
       openGraph: {
-        title: 'A page for a friend',
-        description: 'A private page.',
+        title: "50 Years. This One's A Memory.",
+        description:
+          'Fifty years of stories, from the people who were there. Add yours.',
+        url: site.url,
+        type: 'website',
         images: [],
       },
       twitter: { card: 'summary' },

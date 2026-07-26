@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import DoodleField from '@/components/shared/DoodleField';
 import SectionTitle from '@/components/shared/SectionTitle';
@@ -135,6 +135,26 @@ export default function TheWall({ items = [] }) {
   const theme = useThemeFilter();
   const [page, setPage] = useState(0);
   const [reading, setReading] = useState(null);
+  const sectionRef = useRef(null);
+
+  /* Re-anchor to the top of the section whenever the page changes.
+     This has to happen *after* React has re-rendered, not in the click handler.
+     Scrolling first and letting the layout collapse afterwards is what produced
+     the original jump: the last page holds two scraps where the first held six,
+     the section shrinks by thousands of pixels, and the viewport goes with it. */
+  const wantScroll = useRef(false);
+
+  const goToPage = useCallback((next) => {
+    wantScroll.current = true;
+    setPage(next);
+  }, []);
+
+  useEffect(() => {
+    if (!wantScroll.current) return;
+    wantScroll.current = false;
+    const el = sectionRef.current;
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [page]);
 
   const filtered = useMemo(() => {
     const base = items.filter((i) => (i.message || '').trim().length > 0);
@@ -194,6 +214,7 @@ export default function TheWall({ items = [] }) {
   return (
     <section
       id="the-wall"
+      ref={sectionRef}
       className="graph-paper relative overflow-hidden py-20 md:py-28"
       aria-labelledby="wall-heading"
       style={{ background: 'var(--punk-paper)' }}
@@ -235,7 +256,10 @@ export default function TheWall({ items = [] }) {
             </p>
           </div>
         ) : (
-          <div className="wall-masonry">
+          <div
+            className="wall-masonry"
+            style={{ minHeight: pages > 1 ? '34rem' : undefined }}
+          >
             {visible.map((item, i) => (
               <div className="wall-item" key={item.id}>
                 <TributeScrap
@@ -261,7 +285,7 @@ export default function TheWall({ items = [] }) {
             <button
               type="button"
               className="btn btn--paper"
-              onClick={() => setPage((n) => Math.max(0, n - 1))}
+              onClick={() => goToPage(Math.max(0, current - 1))}
               disabled={current === 0}
             >
               Previous
@@ -272,7 +296,7 @@ export default function TheWall({ items = [] }) {
             <button
               type="button"
               className="btn btn--primary"
-              onClick={() => setPage((n) => Math.min(pages - 1, n + 1))}
+              onClick={() => goToPage(Math.min(pages - 1, current + 1))}
               disabled={current === pages - 1}
             >
               Next

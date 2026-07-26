@@ -18,10 +18,13 @@ import TornScrap from '@/components/shared/TornScrap';
  * JavaScript every layer simply sits at zero and the hero is fully readable.
  */
 
+/* Higher speed means more lag, which means the layer hangs around longer before
+   the next section climbs over it. The portrait is the one people watch, so it
+   holds on hardest. */
 const LAYERS = [
-  { key: 'doodle', speed: 0.12 },
-  { key: 'paper', speed: 0.3 },
-  { key: 'portrait', speed: 0.52 },
+  { key: 'doodle', speed: 0.14 },
+  { key: 'paper', speed: 0.34 },
+  { key: 'portrait', speed: 0.72 },
 ];
 
 function PortraitPlaceholder() {
@@ -74,8 +77,12 @@ export default function Hero({ headline, subline, hasPortrait = false }) {
     const paint = () => {
       raf = 0;
       const y = window.scrollY || 0;
-      // Past one viewport the hero is off screen; stop moving it.
-      const capped = Math.min(y, window.innerHeight);
+      /* Capped against the hero's own height, not the viewport. On a phone the
+         hero is taller than one screen, so capping at innerHeight froze the lag
+         early and the portrait then scrolled away at full speed — which is
+         exactly the "goes behind the text too soon" complaint. */
+      const limit = rootRef.current?.offsetHeight || window.innerHeight;
+      const capped = Math.min(y, limit);
       const next = {};
       for (const l of LAYERS) next[l.key] = Math.round(capped * l.speed);
       setOffsets(next);

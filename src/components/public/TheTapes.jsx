@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import DoodleField from '@/components/shared/DoodleField';
 import RansomText from '@/components/shared/RansomText';
@@ -222,6 +222,25 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
   };
 
   const [page, setPage] = useState(0);
+  const sectionRef = useRef(null);
+
+  /* Paging changes the section's height — page two of seven holds one card where
+     page one held six — and the collapse drags the viewport somewhere else
+     entirely. Re-anchor after the re-render, never inside the click handler, or
+     the collapse happens after the scroll and undoes it. */
+  const wantScroll = useRef(false);
+
+  const goToPage = useCallback((next) => {
+    wantScroll.current = true;
+    setPage(next);
+  }, []);
+
+  useEffect(() => {
+    if (!wantScroll.current) return;
+    wantScroll.current = false;
+    const el = sectionRef.current;
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [page]);
 
   const photos = items.filter((i) => i.type === 'photo');
   const videos = items.filter((i) => i.type === 'video_link' && i.video_url);
@@ -237,6 +256,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
   return (
     <section
       id="the-tapes"
+      ref={sectionRef}
       className="on-black relative overflow-hidden py-20 md:py-28"
       aria-labelledby="tapes-heading"
     >
@@ -270,7 +290,12 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:gap-8">
+            {/* A floor under the grid so a one-card last page does not shrink
+                the section to nothing. */}
+            <div
+              className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:gap-8"
+              style={{ minHeight: pages > 1 ? '30rem' : undefined, alignContent: 'start' }}
+            >
               {visible.map((item) =>
                 item.type === 'photo' ? (
                   <Print key={item.id} item={item} onOpen={setOpen} />
@@ -285,7 +310,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
                 <button
                   type="button"
                   className="btn btn--ghost"
-                  onClick={() => setPage((n) => Math.max(0, n - 1))}
+                  onClick={() => goToPage(Math.max(0, current - 1))}
                   disabled={current === 0}
                 >
                   Previous
@@ -300,7 +325,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
                 <button
                   type="button"
                   className="btn btn--primary"
-                  onClick={() => setPage((n) => Math.min(pages - 1, n + 1))}
+                  onClick={() => goToPage(Math.min(pages - 1, current + 1))}
                   disabled={current === pages - 1}
                 >
                   Next
