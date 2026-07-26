@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import AddYours from '@/components/shared/AddYours';
 import DoodleField from '@/components/shared/DoodleField';
 import RansomText from '@/components/shared/RansomText';
 import RockHorns from '@/components/shared/RockHorns';
@@ -263,7 +264,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
       <DoodleField />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-8">
-        <div className="mb-12">
+        <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionTitle
             id="tapes-heading"
             tone="paper"
@@ -271,6 +272,7 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
           >
             The Tapes
           </SectionTitle>
+          <AddYours label="Add a photo" />
         </div>
 
         {empty ? (
@@ -290,11 +292,14 @@ export default function TheTapes({ items = [], scrollToId = 'leave-a-message' })
           </div>
         ) : (
           <>
-            {/* A floor under the grid so a one-card last page does not shrink
-                the section to nothing. */}
+            {/* A horizontal rail on a phone, a grid from the breakpoint up. The
+                floor under it only applies on the grid, where a one-card last
+                page would otherwise shrink the section to nothing. */}
             <div
-              className="grid grid-cols-2 gap-6 md:grid-cols-3 lg:gap-8"
-              style={{ minHeight: pages > 1 ? '30rem' : undefined, alignContent: 'start' }}
+              className={`grid grid-cols-2 gap-6 md:grid-cols-3 lg:gap-8 mobile-rail ${
+                pages > 1 ? 'paged-min' : ''
+              }`}
+              style={{ alignContent: 'start' }}
             >
               {visible.map((item) =>
                 item.type === 'photo' ? (

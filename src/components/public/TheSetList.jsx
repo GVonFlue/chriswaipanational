@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react';
 
+import AddYours from '@/components/shared/AddYours';
 import DoodleField from '@/components/shared/DoodleField';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
@@ -61,7 +62,7 @@ export default function TheSetList({ items = [] }) {
       <DoodleField />
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 md:px-8">
-        <div className="mb-8">
+        <div className="mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionTitle
             id="setlist-heading"
             tone="paper"
@@ -69,6 +70,7 @@ export default function TheSetList({ items = [] }) {
           >
             The Set List
           </SectionTitle>
+          <AddYours label="Add to the wall" />
         </div>
 
         <div className="mb-8 flex flex-wrap gap-3" role="tablist" aria-label="Kinds of tribute">

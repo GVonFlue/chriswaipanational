@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import AddYours from '@/components/shared/AddYours';
 import DoodleField from '@/components/shared/DoodleField';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TapeLabel from '@/components/shared/TapeLabel';
@@ -227,14 +228,17 @@ export default function TheWall({ items = [] }) {
             The Wall
           </SectionTitle>
 
-          <p
-            className="t-heavy m-0 whitespace-nowrap"
-            style={{ fontSize: 'clamp(1.4rem, 4vw, 2.2rem)' }}
-            aria-live="polite"
-          >
-            <span style={{ color: 'var(--punk-red)' }}>{filtered.length}</span>{' '}
-            {filtered.length === 1 ? 'story' : 'stories'} and counting
-          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <p
+              className="t-heavy m-0 whitespace-nowrap"
+              style={{ fontSize: 'clamp(1.4rem, 4vw, 2.2rem)' }}
+              aria-live="polite"
+            >
+              <span style={{ color: 'var(--punk-red)' }}>{filtered.length}</span>{' '}
+              {filtered.length === 1 ? 'story' : 'stories'} and counting
+            </p>
+            <AddYours label="Add to the wall" />
+          </div>
         </div>
 
         {theme ? (
@@ -256,10 +260,7 @@ export default function TheWall({ items = [] }) {
             </p>
           </div>
         ) : (
-          <div
-            className="wall-masonry"
-            style={{ minHeight: pages > 1 ? '34rem' : undefined }}
-          >
+          <div className={`wall-masonry mobile-rail ${pages > 1 ? 'paged-min' : ''}`}>
             {visible.map((item, i) => (
               <div className="wall-item" key={item.id}>
                 <TributeScrap

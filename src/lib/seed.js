@@ -320,6 +320,27 @@ export const demoGallery = [
     created_at: '2026-07-20T09:02:00-05:00',
     placeholder: true,
   },
+{
+    id: 'demo-p7',
+    type: 'photo',
+    name: 'Grant Nishimura',
+    created_at: '2026-07-11T15:56:00-05:00',
+    placeholder: true,
+  },
+  {
+    id: 'demo-p8',
+    type: 'photo',
+    name: 'Omar Haddadi',
+    created_at: '2026-07-17T18:44:00-05:00',
+    placeholder: true,
+  },
+  {
+    id: 'demo-p9',
+    type: 'photo',
+    name: 'Jared Poffenbarger',
+    created_at: '2026-07-22T20:15:00-05:00',
+    placeholder: true,
+  },
 ];
 
 /**

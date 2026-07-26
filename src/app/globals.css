@@ -822,6 +822,57 @@ svg {
 }
 
 /* ==========================================================================
+   MOBILE RAILS
+   On a phone, six stacked scraps is several screens of scrolling for one
+   section. Below the breakpoint the wall and the tapes become horizontal
+   snap rails instead: the section is one card tall, and you swipe sideways
+   through the page you are on. Paging still gets you to the rest.
+   Cards are sized so the next one peeks in at the edge, which is what tells
+   you it scrolls without needing a label to say so.
+   ========================================================================== */
+
+/* Only applied where paging is active, so a section with three items does not
+   reserve room for six. Desktop only: on a rail the height is one card. */
+@media (min-width: 700px) {
+  .paged-min {
+    min-height: 34rem;
+  }
+}
+
+@media (max-width: 699px) {
+  .mobile-rail {
+    columns: auto;
+    display: flex;
+    gap: 1.1rem;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* Room for the scraps' rotation so a tilted corner is not clipped. */
+    padding: 0.5rem 0.25rem 1rem;
+    margin-inline: -0.25rem;
+  }
+
+  .mobile-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-rail > * {
+    flex: 0 0 82vw;
+    max-width: 82vw;
+    margin-bottom: 0 !important;
+    scroll-snap-align: center;
+  }
+
+  /* The rail is the layout now, so the grid rules that made it a grid have to
+     stop applying. */
+  .mobile-rail.grid {
+    display: flex;
+  }
+}
+
+/* ==========================================================================
    THE SET LIST — a horizontal shelf, one kind of tribute at a time
    ========================================================================== */
 
