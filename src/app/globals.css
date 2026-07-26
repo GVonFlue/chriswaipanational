@@ -53,6 +53,18 @@ body {
   font-size: 1.0625rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+
+  /* Belt and braces with the html rule above: nothing may push the document
+     sideways at 375px.
+     *
+     * Worth knowing what this costs, because it cost an afternoon once. Setting
+     * overflow on body turns body into its own scroll container, and a
+     * `position: sticky` descendant then resolves against body's scrollport —
+     * which never scrolls — so sticky silently does nothing at all. No error, no
+     * warning, and a broken sticky is indistinguishable from a feature that was
+     * never built. If you ever reach for sticky in this codebase, this line is
+     * the first thing to suspect. The hero portrait's hold is a transform partly
+     * for that reason, and transforms do not care about this. */
   overflow-x: hidden;
 }
 
@@ -1070,6 +1082,79 @@ svg {
 .parallax {
   transform: translate3d(0, var(--par-y, 0px), 0);
   will-change: transform;
+}
+
+/* -------------------------------------------------------------------------
+   THE HERO PORTRAIT
+
+   Desktop: its own column beside the headline, lagging behind the scroll.
+   ------------------------------------------------------------------------- */
+.hero-portrait-slot {
+  justify-self: center;
+}
+
+/* min(…, 100%) not min(…, 86vw). At exactly the md breakpoint the grid's second
+   column is only about 250px wide, and 86vw is 660px there, so the portrait was
+   384px inside a 250px column and pushed the document 39px sideways. Nobody had
+   noticed because `overflow-x: hidden` on body was swallowing it. Bounding it by
+   its own column instead fixes the cause; the 384px ceiling still governs at
+   large sizes, where the column is wider than that. */
+.hero-portrait {
+  width: min(384px, 100%);
+}
+
+.hero-portrait__img,
+.hero-portrait__placeholder {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .hero-portrait-slot {
+    justify-self: end;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Mobile: hold him instead of parallaxing him.
+
+   In one column the portrait has to fall below the headline and the buttons,
+   which puts him deep into a hero that is already taller than the screen. The
+   parallax could only ever lag him a fraction of the scroll from there, so the
+   countdown was over his chest almost immediately.
+
+   The hold itself is a transform written by Hero.jsx — see the note at the top
+   of that file for why this is not `position: sticky`. All this stylesheet does
+   is size him: --pin-max-h is the space available above the middle of the
+   screen, so his lowest edge lands at 44vh and the countdown card, rising from
+   the bottom, passes the halfway mark before it reaches him. He is behind it
+   when it gets there because the countdown section is z-20 and the hero copy is
+   z-10.
+   ------------------------------------------------------------------------- */
+@media (max-width: 699px) {
+  .hero-portrait {
+    width: auto;
+    margin-inline: auto;
+  }
+
+  /* --pin-max-h is written by Hero.jsx once it has measured what actually
+     rendered. The literal here is the fallback for the first paint and for
+     JavaScript being off. */
+  .hero-portrait__img,
+  .hero-portrait__placeholder {
+    width: auto;
+    max-width: 86vw;
+    max-height: var(--pin-max-h, 38vh);
+    margin-inline: auto;
+  }
+
+  /* The doodle field animates background-position, which cannot be composited:
+     every frame repaints a layer the size of the screen. On a phone that is the
+     single most expensive thing on the page and it was a real part of why the
+     hero scroll stuttered. The tile stays, the drift stops. At 0.11 opacity over
+     black almost nobody will be able to tell. */
+  .doodle-field {
+    animation: none;
+  }
 }
 
 /* ==========================================================================

@@ -132,7 +132,7 @@ string does not appear anywhere in `.next/static` after a production build.
 
 | File | What it does |
 |---|---|
-| `Hero.jsx` | Full viewport hero with three parallax layers and the portrait placeholder |
+| `Hero.jsx` | Full viewport hero with three parallax layers and the portrait placeholder. On **desktop** the portrait lags behind the scroll. On **mobile** it is instead *held*: once it reaches its mark near the top of the screen it stops moving while the page keeps going underneath, and it is released only once the countdown has climbed over it — so the countdown card reaches the middle of the screen while he is still fully visible. The hold is measured off the card's real position, costs no extra page height, and is written as a transform rather than `position: sticky` (see the note in the file for why). The scroll handler writes CSS variables straight to the layer nodes and never calls setState — going through React state re-rendered the whole hero subtree on every frame, which was what made the mobile scroll stutter |
 | `Countdown.jsx` | Countdown to the birthday from site settings, the 50 TODAY flip, and the one-time confetti burst |
 | `About.jsx` | The short version of who he is, on a torn white scrap over black |
 | `TheWall.jsx` | The masonry wall, the live counter, Load More, and the theme filter store shared with The B-Sides |
