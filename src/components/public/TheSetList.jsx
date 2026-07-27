@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import AddYours from '@/components/shared/AddYours';
 import DoodleField from '@/components/shared/DoodleField';
@@ -24,34 +24,60 @@ import { postTypes } from '@/config/site.config';
  *
  * Empty categories are dropped rather than shown as empty tabs, so the section
  * grows into itself as people write.
+ *
+ * "All" is the first tab and the default. Opening on a single category meant the
+ * section introduced itself with one card and a lot of empty space, and it hid the
+ * fact that there was anything else to look at — the counts on the other tabs are
+ * easy to miss. Landing on everything, newest first, shows the section is full and
+ * makes the categories a way to narrow rather than a gate you have to pass.
  */
+const ALL = 'all';
+
 export default function TheSetList({ items = [] }) {
+  // Everything with something written in it, in the order the page loaded it —
+  // pinned first, then newest. The "All" tab uses this rather than concatenating
+  // the per-category buckets, which would group by category and lose that order.
+  const withMessage = useMemo(
+    () => items.filter((i) => (i.message || '').trim().length > 0),
+    [items]
+  );
+
   const byType = useMemo(() => {
     const map = {};
     for (const t of postTypes) map[t.key] = [];
-    for (const i of items) {
-      if (!(i.message || '').trim()) continue;
+    for (const i of withMessage) {
       if (map[i.post_type]) map[i.post_type].push(i);
     }
     return map;
-  }, [items]);
+  }, [withMessage]);
 
   const available = postTypes.filter((t) => byType[t.key]?.length);
-  const [active, setActive] = useState(available[0]?.key || null);
+  const [active, setActive] = useState(ALL);
   const trackRef = useRef(null);
 
   if (!available.length) return null;
 
-  const current = available.some((t) => t.key === active)
-    ? active
-    : available[0].key;
-  const cards = byType[current] || [];
+  const tabs = [
+    { key: ALL, short: 'All', count: withMessage.length },
+    ...available.map((t) => ({ key: t.key, short: t.short, count: byType[t.key].length })),
+  ];
+
+  const current = tabs.some((t) => t.key === active) ? active : ALL;
+  const cards = current === ALL ? withMessage : byType[current] || [];
 
   const nudge = (dir) => {
     const el = trackRef.current;
     if (!el) return;
     el.scrollBy({ left: dir * Math.round(el.clientWidth * 0.8), behavior: 'smooth' });
   };
+
+  // Switching tabs starts the shelf again from the left. Without this, moving
+  // from a category with nine cards to one with two leaves the track scrolled
+  // past everything it now holds, and the section looks empty.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (el) el.scrollLeft = 0;
+  }, [current]);
 
   return (
     <section
@@ -78,25 +104,33 @@ export default function TheSetList({ items = [] }) {
             was visible. The buttons carry their own padding so each is a 44px
             tap target — the labels themselves are only 32px tall. */}
         <div className="setlist-tabs mb-8" role="tablist" aria-label="Kinds of tribute">
-          {available.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.key}
+              id={`setlist-tab-${t.key}`}
               type="button"
               role="tab"
               aria-selected={current === t.key}
+              aria-controls="setlist-panel"
               onClick={() => setActive(t.key)}
               className="setlist-tab border-0 bg-transparent"
               style={{ cursor: 'inherit' }}
             >
               <TapeLabel muted={current !== t.key}>
-                {t.short} <span aria-hidden="true">&#183;</span> {byType[t.key].length}
+                {t.short} <span aria-hidden="true">&#183;</span> {t.count}
               </TapeLabel>
             </button>
           ))}
         </div>
 
         <div className="setlist-rail">
-          <div className="setlist-track" ref={trackRef}>
+          <div
+            className="setlist-track"
+            ref={trackRef}
+            id="setlist-panel"
+            role="tabpanel"
+            aria-labelledby={`setlist-tab-${current}`}
+          >
             {cards.map((item) => (
               <button
                 key={item.id}
@@ -124,7 +158,13 @@ export default function TheSetList({ items = [] }) {
               More
             </button>
             <p className="m-0" style={{ color: 'var(--punk-paper)', fontSize: '1rem' }}>
-              {cards.length} {cards.length === 1 ? 'here' : 'in this one'}. Tap any card to read it.
+              {cards.length}{' '}
+              {current === ALL
+                ? 'in total, newest first'
+                : cards.length === 1
+                  ? 'here'
+                  : 'in this one'}
+              . Tap any card to read it.
             </p>
           </div>
         ) : null}
