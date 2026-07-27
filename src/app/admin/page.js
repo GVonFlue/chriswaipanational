@@ -269,6 +269,60 @@ export default function AdminPage() {
     }
   };
 
+  /**
+   * Saves every published photo, one after another.
+   *
+   * Links are signed at the moment of the click rather than reused from the list
+   * load, which expires after an hour — otherwise leaving the tab open would turn
+   * this into a folder of failed downloads.
+   *
+   * The downloads are triggered sequentially with a gap. Browsers rate-limit and
+   * sometimes block a burst of them, and Chrome asks once whether the site may
+   * download multiple files; spacing them out is what keeps that to a single
+   * prompt instead of one per photo.
+   */
+  const onDownloadPhotos = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      if (!live) {
+        setError('Demo mode has no real photo files to save.');
+        return;
+      }
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${session?.access_token}`,
+        },
+        body: JSON.stringify({ action: 'media', status: 'published' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not prepare the photos.');
+
+      const photos = data.photos || [];
+      if (!photos.length) {
+        setError('There are no published photos to save yet.');
+        return;
+      }
+
+      for (const photo of photos) {
+        const a = document.createElement('a');
+        a.href = photo.url;
+        a.download = photo.filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onExport = async () => {
     setBusy(true);
     setError('');
@@ -396,6 +450,7 @@ export default function AdminPage() {
             settings={settings}
             onSave={onSaveSettings}
             onExport={onExport}
+            onDownloadPhotos={onDownloadPhotos}
             busy={busy}
             moderationOn={moderationOn}
             topSix={settings?.top_six || []}

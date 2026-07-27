@@ -108,6 +108,29 @@ string does not appear anywhere in `.next/static` after a production build.
 | `logo-white.png` | Placeholder wordmark, white. Replace |
 | `og-image.png` | The 1200×630 share card. Only ever emitted after the reveal |
 
+### Saving the photos
+
+The bucket is private and the page only ever shows photos through short-lived
+signed URLs, which is right for a public page and useless for keeping the files.
+Two ways out, both in the admin panel:
+
+- **Save this photo**, under each photo in the queue and on the wall. A plain link
+  to the signed URL with Supabase's `download` parameter appended. The parameter
+  matters: an `<a download>` attribute is ignored cross-origin, so without it the
+  browser would just open the image. The parameter makes Supabase send
+  `Content-Disposition: attachment` instead.
+- **Save all photos**, on the Settings tab. Signs a fresh link per published photo
+  through the `media` action, then triggers them one at a time with a gap —
+  browsers rate-limit bursts of downloads, and spacing them keeps Chrome's
+  "download multiple files?" prompt to one instead of one per photo.
+
+Files are named `chris50-<date>-<sender>.<ext>`, so they sort by date and are
+searchable by person instead of arriving as `9f2c1a8e-1751402400.jpg`. The name is
+built server-side, where the row's name and date live, and is stripped to
+`[a-z0-9-]` — accents are decomposed and their combining marks removed, so José
+becomes `jose` rather than `jose-a`, and nothing in a submitted name can produce a
+path separator.
+
 ### The mobile sizing pass
 
 Measured, not eyeballed. `/tmp` scripts in the build session audited three phone
@@ -146,7 +169,7 @@ size (57.6px) and section padding (112px) before and after.
 | `admin/page.js` | The admin panel shell: auth, tab state, and every action, live or demo |
 | `api/submit/route.js` | Validation, honeypot, rate limit, insert, moderation, publish or hold, media promotion, webhook |
 | `api/upload-url/route.js` | Mints a Supabase signed upload URL so photo bytes never pass through a serverless function |
-| `api/admin/route.js` | Every admin write, service-role, behind an access-token check: list, publish, unpublish, reject, pin, edit, delete, settings, export. The action arrives as a field in the POST body |
+| `api/admin/route.js` | Every admin write, service-role, behind an access-token check: list, publish, unpublish, reject, pin, edit, delete, settings, **media**, export. The action arrives as a field in the POST body. `media` signs fresh download links for every photo at the moment it is called — the URLs the page already holds expire after an hour, so reusing them would hand a moderator who left the tab open a folder of failed downloads |
 
 ### Public components — `src/components/public/`
 

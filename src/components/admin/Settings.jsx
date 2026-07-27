@@ -100,6 +100,7 @@ export default function Settings({
   settings,
   onSave,
   onExport,
+  onDownloadPhotos,
   busy,
   moderationOn,
   topSix = [],
@@ -265,7 +266,19 @@ export default function Settings({
         <button type="button" className="btn btn--paper" onClick={onExport} disabled={busy}>
           Export all as CSV
         </button>
+        <button
+          type="button"
+          className="btn btn--paper"
+          onClick={onDownloadPhotos}
+          disabled={busy}
+        >
+          Save all photos
+        </button>
       </div>
+      <p className="m-0" style={{ fontSize: '0.95rem' }}>
+        Saves every published photo at full resolution, named by date and sender.
+        Your browser may ask once whether this site can download several files.
+      </p>
 
       <section className="admin-card">
         <TapeLabel className="mb-5">Reveal</TapeLabel>

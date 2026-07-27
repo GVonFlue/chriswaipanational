@@ -1342,6 +1342,26 @@ svg {
    ADMIN — the back of the same house, calmer
    ========================================================================== */
 
+/* The save link under a photo in the admin panel. A link, not a button: it points
+   at a signed URL that already carries the download parameter. */
+.admin-download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  font-family: var(--font-heavy);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--punk-red-dk);
+}
+
+.admin-download:hover,
+.admin-download:focus-visible {
+  color: var(--punk-black);
+}
+
 .admin-shell {
   background: var(--punk-paper);
   min-height: 100vh;

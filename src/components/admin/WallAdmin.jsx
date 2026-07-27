@@ -61,12 +61,26 @@ function Row({ row, onAction, busyId, bin, topSix = [] }) {
       )}
 
       {row.media_url ? (
-        <img
-          src={row.media_url}
-          alt={`Photo submitted by ${row.name}`}
-          style={{ maxHeight: 240, width: 'auto', border: '2px solid var(--punk-black)' }}
-          className="mb-4"
-        />
+        <div className="mb-4">
+          <img
+            src={row.media_url}
+            alt={`Photo submitted by ${row.name}`}
+            style={{ maxHeight: 240, width: 'auto', border: '2px solid var(--punk-black)' }}
+            className="block"
+          />
+          {row.media_download_url ? (
+            /* A plain link, not a fetch: the signed URL already carries the
+               `download` parameter, so the browser saves the original file at
+               full resolution rather than the version scaled for this page. */
+            <a
+              className="admin-download"
+              href={row.media_download_url}
+              download
+            >
+              Save this photo
+            </a>
+          ) : null}
+        </div>
       ) : null}
 
       {row.admin_note ? (
