@@ -6,7 +6,7 @@ import TapeLabel from '@/components/shared/TapeLabel';
 
 /**
  * SETTINGS. Hero copy, the About paragraph, the birthday date, the notify list,
- * email volume mode, and the reveal switch.
+ * email volume mode, your own password, and the reveal switch.
  *
  * The reveal switch is the one control here with consequences outside this page,
  * so it takes a confirmation that says plainly what it does rather than a vague
@@ -96,11 +96,140 @@ function TopSixOrder({ ids, rows, onSave, busy }) {
   );
 }
 
+
+/**
+ * Changing your own password.
+ *
+ * Deliberately asks for the current one. Supabase does not require it — the
+ * session is enough — but two people share one password here to start with, and
+ * an unlocked phone left on a desk should not be enough to lock the owner out of
+ * her own site.
+ *
+ * The show/hide toggle matches the sign-in screen. Long passwords typed on a
+ * phone keyboard are where typos live, and a confirm field alone does not help
+ * if you make the same typo twice.
+ */
+function PasswordCard({ onChangePassword, accountEmail }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [show, setShow] = useState(false);
+  const [state, setState] = useState('idle'); // idle | saving | done
+  const [error, setError] = useState('');
+
+  const MIN = 10;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    if (!current) return setError('Enter your current password.');
+    if (next.length < MIN) return setError(`Make the new one at least ${MIN} characters.`);
+    if (next === current) return setError('That is the password you already have.');
+    if (next !== confirm) return setError('The two new passwords do not match.');
+
+    setState('saving');
+    const res = await onChangePassword(current, next);
+    if (res?.error) {
+      setError(res.error);
+      setState('idle');
+      return;
+    }
+    setCurrent('');
+    setNext('');
+    setConfirm('');
+    setShow(false);
+    setState('done');
+  };
+
+  return (
+    <section className="admin-card">
+      <TapeLabel className="mb-5">Your password</TapeLabel>
+
+      <p className="mb-5" style={{ fontSize: '0.95rem' }}>
+        Changes the password for{' '}
+        <strong>{accountEmail || 'the account you are signed in as'}</strong> only.
+        Nobody else&rsquo;s sign-in is affected.
+      </p>
+
+      {state === 'done' ? (
+        <p className="m-0" style={{ fontWeight: 600 }}>
+          Password changed. Use the new one next time you sign in.
+        </p>
+      ) : (
+        <form onSubmit={submit}>
+          <label className="field-label" htmlFor="pw-current">
+            Current password
+          </label>
+          <input
+            id="pw-current"
+            className="field mb-4"
+            type={show ? 'text' : 'password'}
+            autoComplete="current-password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+          />
+
+          <div className="flex items-baseline justify-between gap-3">
+            <label className="field-label" htmlFor="pw-new">
+              New password
+            </label>
+            <button
+              type="button"
+              className="tap-44 border-0 bg-transparent underline"
+              style={{ cursor: 'inherit', fontSize: '0.95rem' }}
+              onClick={() => setShow((v) => !v)}
+            >
+              {show ? 'Hide' : 'Show'}
+            </button>
+          </div>
+          <input
+            id="pw-new"
+            className="field mb-4"
+            type={show ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+          />
+
+          <label className="field-label" htmlFor="pw-confirm">
+            New password again
+          </label>
+          <input
+            id="pw-confirm"
+            className="field mb-4"
+            type={show ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+          />
+
+          {error ? (
+            <p className="field-error mb-4" role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={state === 'saving'}
+          >
+            {state === 'saving' ? 'Changing' : 'Change my password'}
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export default function Settings({
   settings,
   onSave,
   onExport,
   onDownloadPhotos,
+  onChangePassword,
+  accountEmail = '',
   busy,
   moderationOn,
   topSix = [],
@@ -279,6 +408,8 @@ export default function Settings({
         Saves every published photo at full resolution, named by date and sender.
         Your browser may ask once whether this site can download several files.
       </p>
+
+      <PasswordCard onChangePassword={onChangePassword} accountEmail={accountEmail} />
 
       <section className="admin-card">
         <TapeLabel className="mb-5">Reveal</TapeLabel>

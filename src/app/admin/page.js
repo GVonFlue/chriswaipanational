@@ -190,6 +190,45 @@ export default function AdminPage() {
     }
   };
 
+  /**
+   * Changes the password of whoever is signed in.
+   *
+   * The current password is checked first, by signing in with it, even though
+   * Supabase does not require that. Without the check, anyone who picks up an
+   * unlocked phone that is still signed in could set a new password and lock the
+   * owner out of her own site. Two people share one password on this panel to
+   * begin with, so that is not a hypothetical.
+   *
+   * Only the signed-in account changes. Ashley changing hers does nothing to
+   * Chris's, which is the point — one shared password is the thing being undone.
+   */
+  const changePassword = async (currentPassword, newPassword) => {
+    if (!live) {
+      return { error: 'Demo mode has no real account to change.' };
+    }
+    const email = session?.user?.email;
+    if (!email) return { error: 'You are not signed in.' };
+
+    const { error: checkErr } = await supabase.auth.signInWithPassword({
+      email,
+      password: currentPassword,
+    });
+    if (checkErr) {
+      return { error: 'That is not your current password.' };
+    }
+
+    const { error: setErr } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+    if (setErr) {
+      // Supabase owns the password rules — length, strength, how recently you
+      // signed in — and its message says which one you tripped. Passing it
+      // through beats guessing at a friendlier wording that might be wrong.
+      return { error: setErr.message || 'That did not work.' };
+    }
+    return { ok: true };
+  };
+
   const signOut = async () => {
     if (live && supabase) await supabase.auth.signOut();
     setSession(null);
@@ -451,6 +490,8 @@ export default function AdminPage() {
             onSave={onSaveSettings}
             onExport={onExport}
             onDownloadPhotos={onDownloadPhotos}
+            onChangePassword={changePassword}
+            accountEmail={session?.user?.email || ''}
             busy={busy}
             moderationOn={moderationOn}
             topSix={settings?.top_six || []}

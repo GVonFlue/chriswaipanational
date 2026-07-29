@@ -208,7 +208,7 @@ size (57.6px) and section padding (112px) before and after.
 | `Login.jsx` | The only thing an unauthenticated visitor to `/admin` sees. No counts, no section names, no hints |
 | `Queue.jsx` | Pending submissions in full, with the model's reason, and Publish, Reject, Edit and note actions |
 | `WallAdmin.jsx` | Published tributes and the rejected bin: unpublish, pin, edit, and delete behind a typed confirmation |
-| `Settings.jsx` | Page copy, the birthday date, the notify list, email volume, CSV export, and the reveal switch |
+| `Settings.jsx` | Hero copy, the About paragraph, the birthday date, the notify list and volume, saving the data, **changing your own password**, and the reveal switch. The password card asks for the current one first — Supabase does not require that, but two people share one password to begin with, and an unlocked phone left on a desk should not be enough to lock the owner out of her own site. It changes only the signed-in account |
 
 ### Library — `src/lib/`
 
