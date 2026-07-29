@@ -268,21 +268,82 @@ and that is not a thing you want to be discovering on the twelfth of August.
 
 ## 10. Point the domain
 
-1. In Vercel, open the project, then **Settings**, then **Domains**.
-2. Type `chriswaipanational.com` and tap **Add**.
-3. Choose **Add www and redirect to apex** when it offers.
-4. Vercel now shows you the DNS records it wants. Leave that page open.
-5. Open **godaddy.com**, sign in, tap **My Products**, find the domain, tap
-   **DNS**.
-6. Delete any existing **A** record for `@` and any **CNAME** for `www` that
-   GoDaddy created by default (usually a parked page).
-7. Add an **A** record: Name `@`, Value `76.76.21.21`, TTL 1 hour.
-8. Add a **CNAME** record: Name `www`, Value `cname.vercel-dns.com`, TTL 1 hour.
-9. Save. Go back to Vercel and wait for both entries to turn green. It is usually
-   ten minutes and occasionally a few hours.
+**The one rule: use the values Vercel shows you, not the ones written here.**
 
-Confirm the exact values against the Vercel Domains screen rather than trusting
-this page. Vercel changes them from time to time.
+Vercel used to hand every project the same pair of DNS values. It does not any
+more. Newer projects are issued a different IP from their anycast pool, and every
+project now gets its *own* CNAME target that looks like
+`d1d4fc829fe7bc7c.vercel-dns-017.com`. Vercel's own documentation says to always
+use the value shown on your project's domain card, because verification checks for
+that exact record — a value copied from a blog post, or from this page, leaves the
+domain stuck as invalid with no useful error.
+
+So: the steps below are the shape of the job. The two values come off your screen.
+
+1. In Vercel, open the project → **Settings** → **Domains**.
+2. Type `chriswaipanational.com` and click **Add**.
+3. When it offers to add `www` and redirect it to the apex, say yes.
+4. Vercel now shows a card per entry with the exact records it wants. **Leave that
+   tab open** — you are about to copy from it.
+5. In another tab, open your registrar and find the DNS management screen for the
+   domain.
+6. **Delete the records that will conflict:** any existing **A** record on `@`, and
+   any existing **CNAME** on `www`. Registrars create these by default to point at
+   a parked page. Leave **MX** and **TXT** records alone — those are email and
+   domain verification, and nothing here touches them.
+7. Add an **A** record. Host `@`, Value: *the IP on the Vercel card*. TTL 10
+   minutes or 1 hour.
+8. Add a **CNAME** record. Host `www`, Value: *the unique target on the Vercel
+   card*. TTL the same.
+9. Save, go back to Vercel, and wait for both to turn green. Usually a few
+   minutes; occasionally a few hours. The SSL certificate issues itself once
+   verification passes — you do not do anything for that.
+
+### Registrar quirks that cause most failures
+
+- **Cloudflare:** set both records to **DNS only** (grey cloud, not orange). A
+  proxied record breaks Vercel's verification and can produce an endless redirect
+  loop that looks like the site is down.
+- **GoDaddy:** ships a parked **A** record *and* a `www` **CNAME**. Both have to
+  go. If there is a **Forwarding** rule set on the domain, remove that too — it
+  overrides the records.
+- **Some registrars** will not accept `@` as a host name. Leave the field blank, or
+  type the domain itself, whichever it accepts.
+- Never put an **A** and a **CNAME** on the same name. That is invalid and the
+  registrar may accept it silently.
+
+### Nameservers instead — the alternative
+
+Vercel will also give you nameservers and manage DNS for you. For a domain like
+this one, bought fresh with no email on it, that is slightly simpler to live with.
+The catch is that it moves **all** DNS for the domain to Vercel, so anything you
+later want — email in particular — has to be recreated there. Records-only, as
+above, is the lower-risk option and is easy to undo.
+
+### After it turns green — three things people forget
+
+1. **Update `NEXT_PUBLIC_SITE_URL`** to `https://chriswaipanational.com` in
+   Vercel → Settings → Environment Variables, **and then redeploy.** Environment
+   variables do not take effect until a new deployment. This value builds the
+   **Admin panel** link at the bottom of every notification email; left pointing at
+   the old `.vercel.app` address, those links go to the wrong place.
+2. **Tell Supabase about the new address.** Supabase → **Authentication** → **URL
+   Configuration**: set the Site URL and add the domain to the redirect allowlist.
+   Signing in is email and password, which does not use a redirect, so nothing
+   breaks today — but a password reset later would fail without this.
+3. **Run the end-to-end test again on the real domain** (step 11). Test the
+   submission, the email, the spreadsheet row and the admin sign-in at
+   `chriswaipanational.com`, not at the `.vercel.app` address.
+
+Both addresses keep working, by the way. The `.vercel.app` URL does not stop
+resolving when you add the domain.
+
+### What pointing the domain does *not* do
+
+It does not reveal anything. Every page still carries `noindex`, `robots.txt` is
+still disallow-all, and Chris is still not on the notify list. The site is simply
+reachable at a nicer address. The reveal is a separate, deliberate switch in the
+admin panel — step 13.
 
 ---
 
