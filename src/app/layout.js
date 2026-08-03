@@ -37,9 +37,23 @@ export async function generateMetadata() {
           'Fifty years of stories, from the people who were there. Add yours.',
         url: site.url,
         type: 'website',
-        images: [],
+        /* The share card IS emitted before the reveal, and deliberately so.
+           It used to be an empty array on the theory that any picture was a
+           risk. But the point of this link is that people send it to each
+           other, and a link with no card renders as a grey stub that nobody
+           taps — which loses far more stories than the card ever risked.
+           The artwork carries the same wording as the page title, which is
+           already public the moment anyone shares it.
+
+           If you would rather the card did not name him, swap this for
+           og-image-noname.png, which is identical but for the tape label. */
+        images: [{ url: '/brand/og-image.png', width: 1200, height: 630 }],
       },
-      twitter: { card: 'summary' },
+      twitter: {
+        card: 'summary_large_image',
+        title: "50 Years. This One's A Memory.",
+        images: ['/brand/og-image.png'],
+      },
       metadataBase: new URL(site.url),
     };
   }
