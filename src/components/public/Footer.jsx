@@ -35,8 +35,6 @@ export default function Footer() {
 
         <a
           href={site.builtBy.href}
-          target="_blank"
-          rel="noopener noreferrer"
           className="tap-44"
           style={{ fontSize: '12px', color: 'var(--punk-grey)', textDecoration: 'none' }}
         >

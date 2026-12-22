@@ -34,7 +34,7 @@ export const site = {
   birthdayAt: '2026-08-12T00:00:00-05:00',
   timeZoneLabel: 'America/Chicago',
 
-  builtBy: { label: 'Built by ProyTech', href: 'https://getproytech.com' },
+  builtBy: { label: 'Website by ProyTech', href: 'https://www.getproytech.com/' },
 
   // Verbatim compliance line. Do not alter this string.
   complianceLine:
